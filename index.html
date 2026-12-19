@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Slovíčka – Kartičky &amp; Test A/B/C</title>
+  <title>Slovíčka z knihy – Unit 1–36</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121417" />
   <style>
@@ -12,7 +12,7 @@
       --panel: #1b1f24;
       --card: #22272e;
       --text: #eef2f6;
-      --muted: #9aa5b4;
+      --muted: #8b96a5;
       --accent: #4ea8de;
       --ok: #2ecc71;
       --err: #e74c3c;
@@ -27,7 +27,7 @@
       min-height: 100vh;
       display: flex;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
     }
     .app { width: 100%; max-width: 680px; }
     header {
@@ -36,28 +36,54 @@
       gap: 8px;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
-    h1 { font-size: 1.15rem; margin: 0; font-weight: 600; }
-    .modes, .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    h1 { font-size: 1.1rem; margin: 0; font-weight: 600; }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .group-bar, .unit-bar {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .group-bar { grid-template-columns: repeat(6, 1fr); }
+    .unit-bar { grid-template-columns: repeat(7, 1fr); }
     button {
       background: var(--panel);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 9px 13px;
-      font-size: 0.95rem;
+      padding: 9px 10px;
+      font-size: 0.92rem;
       cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
     }
     button:hover { border-color: var(--accent); }
-    button.active { background: var(--accent); color: #0b1117; border-color: var(--accent); font-weight: 600; }
+    button.active {
+      background: var(--accent);
+      color: #0b1117;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    button.empty {
+      color: var(--muted);
+      opacity: 0.55;
+    }
+    button.empty.active {
+      opacity: 1;
+      color: #0b1117;
+    }
     .meta {
       display: flex;
       justify-content: space-between;
       align-items: center;
       color: var(--muted);
-      font-size: 0.9rem;
-      margin-bottom: 10px;
+      font-size: 0.88rem;
+      margin: 8px 0 10px;
     }
     .card {
       background: var(--card);
@@ -65,13 +91,19 @@
       border-radius: 16px;
       padding: 20px;
     }
+    .empty-state {
+      text-align: center;
+      padding: 26px 10px;
+      color: var(--muted);
+    }
+    .empty-state strong { color: var(--text); display: block; margin-bottom: 6px; font-size: 1.05rem; }
     .word-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
     }
-    .word { font-size: 2rem; font-weight: 700; letter-spacing: 0.2px; }
+    .word { font-size: 1.9rem; font-weight: 700; word-break: break-word; }
     .sentence-box {
       margin-top: 16px;
       padding-top: 14px;
@@ -81,7 +113,7 @@
       justify-content: space-between;
       gap: 12px;
     }
-    .sentence { font-size: 1.1rem; color: #dce4ee; }
+    .sentence { font-size: 1.08rem; color: #dce4ee; }
     .cz-box {
       margin-top: 16px;
       padding: 14px;
@@ -94,7 +126,7 @@
       justify-content: space-between;
       gap: 10px;
     }
-    .cz-text { font-size: 1.15rem; font-weight: 600; }
+    .cz-text { font-size: 1.12rem; font-weight: 600; }
     .hidden-cz { visibility: hidden; }
     .quiz-options {
       margin-top: 16px;
@@ -104,7 +136,7 @@
     .opt {
       text-align: left;
       padding: 13px 15px;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       background: var(--panel);
     }
     .opt.ok { background: rgba(46, 204, 113, 0.2); border-color: var(--ok); }
@@ -124,61 +156,80 @@
       display: none;
     }
     .csv-panel.open { display: block; }
-    textarea {
+    select, textarea {
       width: 100%;
-      min-height: 120px;
       margin-top: 8px;
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px;
-      font-family: monospace;
-      font-size: 0.9rem;
+      padding: 9px 10px;
+      font-size: 0.92rem;
     }
-    .small { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+    textarea {
+      min-height: 150px;
+      font-family: monospace;
+      font-size: 0.88rem;
+    }
+    .small { font-size: 0.84rem; color: var(--muted); margin-top: 6px; }
+    @media (max-width: 480px) {
+      button { padding: 8px 6px; font-size: 0.84rem; }
+      .word { font-size: 1.65rem; }
+    }
   </style>
 </head>
 <body>
   <div class="app">
     <header>
       <h1>📘 Slovíčka z knihy</h1>
-      <div class="modes">
+      <div class="row" style="margin:0;">
         <button id="modeCards" class="active">Kartičky</button>
         <button id="modeQuiz">Test A/B/C</button>
-      </div>
-      <div class="actions">
-        <button id="toggleHideAll">Skrýt češtinu: VYP</button>
         <button id="toggleCsv">CSV</button>
       </div>
     </header>
 
+    <div class="group-bar" id="groupBar"></div>
+    <div class="unit-bar" id="unitBar"></div>
+
+    <div class="row">
+      <button id="toggleHideAll">Skrýt češtinu: VYP</button>
+      <button id="shuffleBtn">Zamíchat</button>
+    </div>
+
     <div class="meta">
-      <span id="counter">1 / 1</span>
+      <span id="counter">0 / 0</span>
       <span id="score"></span>
     </div>
 
     <div class="card">
-      <div class="word-row">
-        <div class="word" id="wordEl"></div>
-        <button id="playWord" aria-label="Přehrát slovíčko">🔊 Slovo</button>
+      <div id="emptyState" class="empty-state" style="display:none;">
+        <strong id="emptyTitle">Lekce je zatím prázdná</strong>
+        Otevři tlačítko <b>CSV</b> nahoře, vyber tuto lekci a vlož nebo nahraj její slovíčka.
       </div>
 
-      <div class="sentence-box" id="sentenceBox">
-        <div class="sentence" id="sentenceEl"></div>
-        <button id="playSentence" aria-label="Přehrát větu">🔊 Věta</button>
-      </div>
-
-      <div id="cardsArea">
-        <div class="cz-box">
-          <div class="cz-text" id="czEl"></div>
-          <button id="revealBtn">Odkrýt</button>
+      <div id="cardContent">
+        <div class="word-row">
+          <div class="word" id="wordEl"></div>
+          <button id="playWord" aria-label="Přehrát slovíčko">🔊 Slovo</button>
         </div>
-      </div>
 
-      <div id="quizArea" style="display:none;">
-        <div class="quiz-options" id="optionsEl"></div>
-        <div class="small" id="feedbackEl"></div>
+        <div class="sentence-box" id="sentenceBox">
+          <div class="sentence" id="sentenceEl"></div>
+          <button id="playSentence" aria-label="Přehrát větu">🔊 Věta</button>
+        </div>
+
+        <div id="cardsArea">
+          <div class="cz-box">
+            <div class="cz-text" id="czEl"></div>
+            <button id="revealBtn">Odkrýt</button>
+          </div>
+        </div>
+
+        <div id="quizArea" style="display:none;">
+          <div class="quiz-options" id="optionsEl"></div>
+          <div class="small" id="feedbackEl"></div>
+        </div>
       </div>
     </div>
 
@@ -188,20 +239,24 @@
     </div>
 
     <div class="csv-panel" id="csvPanel">
-      <strong>Načíst CSV (slovíčko;věta;česky)</strong>
-      <div class="small">Vyber soubor nebo vlož řádky oddělené středníkem. Uloží se do prohlížeče.</div>
+      <strong>Správa CSV podle lekcí (slovíčko;věta;česky)</strong>
+      <div class="small">Vyber lekci, nahraj soubor nebo vlož text a ulož. Ostatní lekce zůstanou beze změny.</div>
+      <select id="csvUnitSelect"></select>
       <input type="file" id="csvFile" accept=".csv,.txt" style="margin-top:8px;" />
       <textarea id="csvText" placeholder="afternoon;Good afternoon.;odpoledne"></textarea>
-      <div class="actions" style="margin-top:8px;">
-        <button id="saveCsv">Uložit a použít</button>
-        <button id="resetCsv">Vrátit výchozí</button>
+      <div class="row" style="margin-top:8px; margin-bottom:0;">
+        <button id="saveCsv">Uložit do lekce</button>
+        <button id="resetUnitCsv">Vrátit výchozí lekce</button>
+        <button id="clearUnitCsv">Vymazat lekci</button>
       </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "kniha_slovicka_csv_v1";
-    const DEFAULT_CSV = [
+    const STORAGE_KEY = "kniha_slovicka_units_v2";
+
+    const DEFAULT_UNITS = {
+      1: [
         "afternoon;Good afternoon.;odpoledne",
         "agency;It's a Danish agency.;agentura",
         "and;Martin and Oliver are twins.;a",
@@ -264,8 +319,135 @@
         "with;Peter with Erika.;s",
         "work;We work at a travel agency.;pracovat, práce",
         "you;You are at school.;ty, vy",
-        "your;Your son is at school.;tvůj, váš",
-    ].join("\n");
+        "your;Your son is at school.;tvůj, váš"
+      ].join("\n"),
+      2: [
+        "actually;Actually, he's Tom's friend.;ve skutečnosti, vlastně",
+        "also;She is also at the language school.;rovněž, také",
+        "any;Has she any children?;nějaký",
+        "apple;She has got two apples.;jablko",
+        "au-pair;Sandra is an au pair.;pomocnice v domácnosti v zahraničí",
+        "baby;This baby is very young.;dítě",
+        "bank;He works in a bank.;banka",
+        "beautiful;She has beautiful hair.;krásný, skvělý",
+        "beauty;;krása",
+        "big;They have a big house.;velký",
+        "black;That black cat is Noira.;černý",
+        "boy;He is a big boy.;chlapec",
+        "boyfriend;Sandra has a boyfriend.;přítel, nápadník",
+        "blond;She has got blond hair.;světlý, blond",
+        "brown;She has brown hair.;hnědý",
+        "but;;ale",
+        "car;I have car.;auto",
+        "care;They take care of my children.;starat se, péče",
+        "cat;I have a cat at home.;kočka",
+        "child;Oliver is my child.;dítě",
+        "children;They have two children.;děti",
+        "country;The Czech Republic is my country.;země, stát, vlast",
+        "dark;She has got dark hair.;tmavý",
+        "day;Have a nice day.;den",
+        "delicious;This sandwich is delicious.;chutný, lahodný",
+        "director;He is a director.;ředitel",
+        "do;;dělat, (rovněž) pomocné sloveso",
+        "does;;pomocné sloveso v 3. osobě jedn. č.",
+        "doctor;She is a doctor.;lékař, lékařka",
+        "dog;They have one dog and two cats.;pes",
+        "energetic;She is very energetic.;energický",
+        "engineer;That man is an engineer.;inženýr",
+        "finance;She is a finance manager at the agency.;finanční, finance",
+        "fish;I like fish.;ryba",
+        "friendly;They are very friendly.;přátelský, přívětivý",
+        "garden;We have a garden.;zahrada",
+        "girlfriend;He has a new girlfriend.;přítelkyně",
+        "granddaughter;She has two granddaughters.;vnučka",
+        "grandmother;My grandmother is very old.;babička",
+        "hair;She has long hair.;vlasy",
+        "(s/he) has;She has a friend.;má",
+        "have;We have a dog.;mít",
+        "have got;He has got a pretty wife.;mít",
+        "he;He is a nice man.;on",
+        "her;Her boyfriend is English.;její, ji",
+        "here;Petr is here.;zde, tu",
+        "his;His child is very lively.;jeho",
+        "house;They have a nice house.;dům",
+        "how;How old are you?;jak",
+        "lively;Martin is a very lively child.;živý",
+        "long;She has long hair.;dlouhý, dlouho",
+        "love;I love you.;láska, mít rád, milovat",
+        "man;He is tall man.;muž, člověk",
+        "men;;muži",
+        "manager;She is a finance manager.;ředitel, šéf, manažer",
+        "married;Laura is not married.;ženatý, vdaná",
+        "not;He is not Czech.;částice ne-",
+        "now;He is not here now.;nyní",
+        "of;north of Prague;z, od",
+        "office;He is in the office.;kancelář, úřad",
+        "oh;Oh yes, it is OK.;ach",
+        "old;My grandmother is old.;starý",
+        "our;Our director is not old.;náš",
+        "parent(s);My parents are not here now.;rodič/e",
+        "photo;I've got photos of my children.;fotografie",
+        "picture;This picture is very nice.;obraz",
+        "potato;We often eat potatoes.;brambor",
+        "pretty;She is very pretty.;pěkný, krásný",
+        "public, public relations;;veřejnost, veřejný, styk s veřejností",
+        "public relation officer;She is a public relation officer.;tiskový mluvčí",
+        "pupil;Martin is a good pupil.;žák",
+        "relation;They have good relations.;vztah",
+        "sandwich;Have a tuna sandwich.;sendvič",
+        "she;She is my sister.;ona",
+        "shelf;Put the book on the shelf.;polička",
+        "shelves;;poličky",
+        "short;Sandra has short hair.;krátký",
+        "shoulder-length hair;The child has shoulder-length hair.;vlasy po ramena",
+        "single;She is not married, she is single.;samotný, svobodný",
+        "slim;Sandra is slim.;štíhlý, útlý, tenký",
+        "special;It is a very special day.;zvláštní, mimořádný",
+        "student;Tom is a very good student.;student",
+        "take;Take your photos.;vzít",
+        "take care of;Sandra takes care of two children.;starat se",
+        "tall;Petr is a tall man.;vysoký",
+        "thing;Take these things with you.;věc",
+        "think;Think about it.;myslet",
+        "time;It takes a long time.;čas",
+        "tuna;Oliver has a tuna sandwich.;tuňák",
+        "tuna sandwich;;sendvič s tuňákem",
+        "university;Sandra is not a student at the university.;univerzita",
+        "very;She is very old.;velmi",
+        "vet;Petr is a vet.;veterinář",
+        "well;I am not well.;dobře, nuže",
+        "where;Where is Sandra?;kde",
+        "white;The old man has white hair.;bílý",
+        "who;Who is here?;kdo",
+        "wife;My wife is a teacher.;manželka",
+        "wives;;manželky",
+        "woman;She is not an old woman.;žena",
+        "women;;ženy",
+        "yes;Yes, I am a student here.;ano",
+        "young;My wife is young.;mladý"
+      ].join("\n")
+    };
+
+    function loadSavedUnits() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveUnitsMap(map) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
+    }
+
+    function getUnitRaw(unitNum) {
+      const saved = loadSavedUnits();
+      if (Object.prototype.hasOwnProperty.call(saved, String(unitNum))) {
+        return saved[String(unitNum)];
+      }
+      return DEFAULT_UNITS[unitNum] || "";
+    }
 
     function parseCsv(text) {
       return text
@@ -283,7 +465,18 @@
         .filter(item => item.en && item.cz);
     }
 
-    let items = parseCsv(localStorage.getItem(STORAGE_KEY) || DEFAULT_CSV);
+    function shuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    let currentGroup = 0; // 0..5 -> groups 1-6 .. 31-36
+    let currentUnit = 1;  // 1..36 or "all"
+    let items = [];
     let index = 0;
     let mode = "cards";
     let hideAllCz = false;
@@ -291,8 +484,9 @@
     let quizAnswered = false;
     let correctCount = 0;
     let answeredCount = 0;
-    let currentOptions = [];
 
+    const groupBar = document.getElementById("groupBar");
+    const unitBar = document.getElementById("unitBar");
     const wordEl = document.getElementById("wordEl");
     const sentenceEl = document.getElementById("sentenceEl");
     const sentenceBox = document.getElementById("sentenceBox");
@@ -304,6 +498,83 @@
     const quizArea = document.getElementById("quizArea");
     const optionsEl = document.getElementById("optionsEl");
     const feedbackEl = document.getElementById("feedbackEl");
+    const emptyState = document.getElementById("emptyState");
+    const emptyTitle = document.getElementById("emptyTitle");
+    const cardContent = document.getElementById("cardContent");
+    const csvPanel = document.getElementById("csvPanel");
+    const csvUnitSelect = document.getElementById("csvUnitSelect");
+    const csvText = document.getElementById("csvText");
+
+    for (let u = 1; u <= 36; u++) {
+      const opt = document.createElement("option");
+      opt.value = String(u);
+      opt.textContent = `Unit ${u}`;
+      csvUnitSelect.appendChild(opt);
+    }
+
+    function loadActiveItems() {
+      if (currentUnit === "all") {
+        const start = currentGroup * 6 + 1;
+        let combined = [];
+        for (let u = start; u < start + 6; u++) {
+          combined = combined.concat(parseCsv(getUnitRaw(u)));
+        }
+        items = combined;
+      } else {
+        items = parseCsv(getUnitRaw(currentUnit));
+      }
+      index = 0;
+      revealedOnce = false;
+      correctCount = 0;
+      answeredCount = 0;
+      renderNavBars();
+      render();
+    }
+
+    function renderNavBars() {
+      groupBar.innerHTML = "";
+      for (let g = 0; g < 6; g++) {
+        const start = g * 6 + 1;
+        const end = start + 5;
+        const btn = document.createElement("button");
+        btn.textContent = `${start}–${end}`;
+        if (g === currentGroup) btn.classList.add("active");
+        btn.onclick = () => {
+          currentGroup = g;
+          currentUnit = start;
+          loadActiveItems();
+        };
+        groupBar.appendChild(btn);
+      }
+
+      unitBar.innerHTML = "";
+      const start = currentGroup * 6 + 1;
+      let groupTotal = 0;
+      for (let u = start; u < start + 6; u++) {
+        const count = parseCsv(getUnitRaw(u)).length;
+        groupTotal += count;
+        const btn = document.createElement("button");
+        btn.textContent = `U${u}`;
+        btn.title = `Unit ${u} (${count})`;
+        if (count === 0) btn.classList.add("empty");
+        if (currentUnit === u) btn.classList.add("active");
+        btn.onclick = () => {
+          currentUnit = u;
+          loadActiveItems();
+        };
+        unitBar.appendChild(btn);
+      }
+
+      const allBtn = document.createElement("button");
+      allBtn.textContent = "Vše";
+      if (groupTotal === 0) allBtn.classList.add("empty");
+      if (currentUnit === "all") allBtn.classList.add("active");
+      allBtn.onclick = () => {
+        currentUnit = "all";
+        loadActiveItems();
+      };
+      unitBar.appendChild(allBtn);
+    }
 
     function speak(text) {
       if (!text || !("speechSynthesis" in window)) return;
@@ -314,23 +585,30 @@
       window.speechSynthesis.speak(u);
     }
 
-    function shuffle(arr) {
-      const copy = arr.slice();
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    }
-
     function buildQuizOptions(correctItem) {
       const pool = shuffle(items.filter(x => x.cz !== correctItem.cz));
-      const distractors = pool.slice(0, 2).map(x => x.cz);
+      const distractors = [];
+      for (const p of pool) {
+        if (!distractors.includes(p.cz)) distractors.push(p.cz);
+        if (distractors.length === 2) break;
+      }
       return shuffle([correctItem.cz, ...distractors]);
     }
 
     function render() {
-      if (!items.length) return;
+      if (!items.length) {
+        counterEl.textContent = "0 / 0";
+        scoreEl.textContent = "";
+        emptyState.style.display = "block";
+        cardContent.style.display = "none";
+        emptyTitle.textContent = currentUnit === "all"
+          ? `Skupina ${currentGroup * 6 + 1}–${currentGroup * 6 + 6} je prázdná`
+          : `Unit ${currentUnit} je zatím prázdná`;
+        return;
+      }
+
+      emptyState.style.display = "none";
+      cardContent.style.display = "block";
       const item = items[index];
       counterEl.textContent = `${index + 1} / ${items.length}`;
       scoreEl.textContent = mode === "quiz" && answeredCount > 0
@@ -358,10 +636,10 @@
         quizArea.style.display = "block";
         feedbackEl.textContent = "";
         quizAnswered = false;
-        currentOptions = buildQuizOptions(item);
+        const options = buildQuizOptions(item);
         const letters = ["A", "B", "C"];
         optionsEl.innerHTML = "";
-        currentOptions.forEach((optText, i) => {
+        options.forEach((optText, i) => {
           const btn = document.createElement("button");
           btn.className = "opt";
           btn.textContent = `${letters[i]}) ${optText}`;
@@ -375,9 +653,8 @@
       if (quizAnswered) return;
       quizAnswered = true;
       answeredCount++;
-      const allBtns = optionsEl.querySelectorAll("button.opt");
-      allBtns.forEach(b => {
-        if (b.textContent.endsWith(correct)) b.classList.add("ok");
+      optionsEl.querySelectorAll("button.opt").forEach(b => {
+        if (b.textContent.slice(3) === correct) b.classList.add("ok");
       });
       if (chosen === correct) {
         correctCount++;
@@ -389,9 +666,8 @@
       scoreEl.textContent = `Skóre: ${correctCount} / ${answeredCount}`;
     }
 
-    document.getElementById("playWord").onclick = () => speak(items[index].en);
-    document.getElementById("playSentence").onclick = () => speak(items[index].sentence);
-
+    document.getElementById("playWord").onclick = () => items.length && speak(items[index].en);
+    document.getElementById("playSentence").onclick = () => items.length && speak(items[index].sentence);
     revealBtn.onclick = () => {
       revealedOnce = !revealedOnce;
       render();
@@ -401,6 +677,14 @@
       hideAllCz = !hideAllCz;
       revealedOnce = false;
       e.target.textContent = `Skrýt češtinu: ${hideAllCz ? "ZAP" : "VYP"}`;
+      render();
+    };
+
+    document.getElementById("shuffleBtn").onclick = () => {
+      if (items.length < 2) return;
+      items = shuffle(items);
+      index = 0;
+      revealedOnce = false;
       render();
     };
 
@@ -420,62 +704,84 @@
     };
 
     document.getElementById("prevBtn").onclick = () => {
+      if (!items.length) return;
       index = (index - 1 + items.length) % items.length;
       revealedOnce = false;
       render();
     };
 
     document.getElementById("nextBtn").onclick = () => {
+      if (!items.length) return;
       index = (index + 1) % items.length;
       revealedOnce = false;
       render();
     };
 
-    const csvPanel = document.getElementById("csvPanel");
+    function syncCsvTextarea() {
+      const u = Number(csvUnitSelect.value);
+      csvText.value = getUnitRaw(u);
+    }
+
     document.getElementById("toggleCsv").onclick = () => {
       csvPanel.classList.toggle("open");
-      document.getElementById("csvText").value = localStorage.getItem(STORAGE_KEY) || DEFAULT_CSV;
+      if (csvPanel.classList.contains("open")) {
+        if (currentUnit !== "all") csvUnitSelect.value = String(currentUnit);
+        syncCsvTextarea();
+      }
     };
+
+    csvUnitSelect.onchange = syncCsvTextarea;
 
     document.getElementById("csvFile").onchange = (e) => {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        document.getElementById("csvText").value = reader.result;
+        csvText.value = reader.result;
       };
       reader.readAsText(file, "utf-8");
     };
 
     document.getElementById("saveCsv").onclick = () => {
-      const raw = document.getElementById("csvText").value;
+      const u = Number(csvUnitSelect.value);
+      const raw = csvText.value.trim();
       const parsed = parseCsv(raw);
       if (!parsed.length) {
         alert("Nepodařilo se načíst žádné řádky (čekám formát: slovo;věta;česky).");
         return;
       }
-      localStorage.setItem(STORAGE_KEY, raw);
-      items = parsed;
-      index = 0;
-      correctCount = 0;
-      answeredCount = 0;
-      revealedOnce = false;
+      const saved = loadSavedUnits();
+      saved[String(u)] = raw;
+      saveUnitsMap(saved);
+      currentGroup = Math.floor((u - 1) / 6);
+      currentUnit = u;
       csvPanel.classList.remove("open");
-      render();
+      loadActiveItems();
     };
 
-    document.getElementById("resetCsv").onclick = () => {
-      localStorage.removeItem(STORAGE_KEY);
-      items = parseCsv(DEFAULT_CSV);
-      index = 0;
-      correctCount = 0;
-      answeredCount = 0;
-      revealedOnce = false;
-      document.getElementById("csvText").value = DEFAULT_CSV;
-      render();
+    document.getElementById("resetUnitCsv").onclick = () => {
+      const u = Number(csvUnitSelect.value);
+      const saved = loadSavedUnits();
+      delete saved[String(u)];
+      saveUnitsMap(saved);
+      syncCsvTextarea();
+      currentGroup = Math.floor((u - 1) / 6);
+      currentUnit = u;
+      loadActiveItems();
     };
 
-    render();
+    document.getElementById("clearUnitCsv").onclick = () => {
+      const u = Number(csvUnitSelect.value);
+      const saved = loadSavedUnits();
+      saved[String(u)] = "";
+      saveUnitsMap(saved);
+      csvText.value = "";
+      currentGroup = Math.floor((u - 1) / 6);
+      currentUnit = u;
+      loadActiveItems();
+    };
+
+    loadActiveItems();
   </script>
 </body>
 </html>
