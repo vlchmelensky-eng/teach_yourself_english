@@ -69,14 +69,8 @@
       border-color: var(--accent);
       font-weight: 600;
     }
-    button.empty {
-      color: var(--muted);
-      opacity: 0.55;
-    }
-    button.empty.active {
-      opacity: 1;
-      color: #0b1117;
-    }
+    button.empty { color: var(--muted); opacity: 0.55; }
+    button.empty.active { opacity: 1; color: #0b1117; }
     .meta {
       display: flex;
       justify-content: space-between;
@@ -128,24 +122,42 @@
     }
     .cz-text { font-size: 1.12rem; font-weight: 600; }
     .hidden-cz { visibility: hidden; }
-    .quiz-options {
-      margin-top: 16px;
-      display: grid;
-      gap: 10px;
-    }
-    .opt {
-      text-align: left;
-      padding: 13px 15px;
-      font-size: 1.02rem;
-      background: var(--panel);
-    }
+    .quiz-options { margin-top: 16px; display: grid; gap: 10px; }
+    .opt { text-align: left; padding: 13px 15px; font-size: 1.02rem; background: var(--panel); }
     .opt.ok { background: rgba(46, 204, 113, 0.2); border-color: var(--ok); }
     .opt.err { background: rgba(231, 76, 60, 0.2); border-color: var(--err); }
-    .nav {
-      margin-top: 14px;
+    .nav { margin-top: 14px; display: flex; justify-content: space-between; gap: 10px; }
+    .reading-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .reading-line {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 8px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .reading-line.speaking {
+      border-color: var(--accent);
+      background: rgba(78, 168, 222, 0.14);
+    }
+    .reading-top {
       display: flex;
       justify-content: space-between;
+      align-items: flex-start;
       gap: 10px;
+    }
+    .reading-en { font-size: 1.05rem; line-height: 1.4; }
+    .speaker { color: var(--accent); font-weight: 700; margin-right: 4px; }
+    .reading-cz {
+      margin-top: 6px;
+      font-size: 0.94rem;
+      color: var(--muted);
     }
     .csv-panel {
       margin-top: 16px;
@@ -166,12 +178,9 @@
       padding: 9px 10px;
       font-size: 0.92rem;
     }
-    textarea {
-      min-height: 150px;
-      font-family: monospace;
-      font-size: 0.88rem;
-    }
+    textarea { min-height: 130px; font-family: monospace; font-size: 0.86rem; }
     .small { font-size: 0.84rem; color: var(--muted); margin-top: 6px; }
+    hr.sep { border: 0; border-top: 1px solid var(--border); margin: 14px 0; }
     @media (max-width: 480px) {
       button { padding: 8px 6px; font-size: 0.84rem; }
       .word { font-size: 1.65rem; }
@@ -185,6 +194,7 @@
       <div class="row" style="margin:0;">
         <button id="modeCards" class="active">Kartičky</button>
         <button id="modeQuiz">Test A/B/C</button>
+        <button id="modeRead">Čtení</button>
         <button id="toggleCsv">CSV</button>
       </div>
     </header>
@@ -205,7 +215,7 @@
     <div class="card">
       <div id="emptyState" class="empty-state" style="display:none;">
         <strong id="emptyTitle">Lekce je zatím prázdná</strong>
-        Otevři tlačítko <b>CSV</b> nahoře, vyber tuto lekci a vlož nebo nahraj její slovíčka.
+        <span id="emptyHint">Otevři tlačítko <b>CSV</b> nahoře, vyber tuto lekci a vlož nebo nahraj data.</span>
       </div>
 
       <div id="cardContent">
@@ -231,29 +241,52 @@
           <div class="small" id="feedbackEl"></div>
         </div>
       </div>
+
+      <div id="readingArea" style="display:none;">
+        <div class="reading-controls">
+          <button id="playAllRead">▶ Přehrát vše</button>
+          <button id="stopRead">■ Stop</button>
+          <button class="speed-btn" data-rate="0.7">0.7× Pomalé</button>
+          <button class="speed-btn active" data-rate="1.0">1.0× Normální</button>
+          <button class="speed-btn" data-rate="1.25">1.25× Rychlé</button>
+        </div>
+        <div id="readingList"></div>
+      </div>
     </div>
 
-    <div class="nav">
+    <div class="nav" id="cardNav">
       <button id="prevBtn">← Předchozí</button>
       <button id="nextBtn">Další →</button>
     </div>
 
     <div class="csv-panel" id="csvPanel">
-      <strong>Správa CSV podle lekcí (slovíčko;věta;česky)</strong>
+      <strong>1) Slovíčka podle lekcí (slovíčko;věta;česky)</strong>
       <div class="small">Vyber lekci, nahraj soubor nebo vlož text a ulož. Ostatní lekce zůstanou beze změny.</div>
       <select id="csvUnitSelect"></select>
       <input type="file" id="csvFile" accept=".csv,.txt" style="margin-top:8px;" />
       <textarea id="csvText" placeholder="afternoon;Good afternoon.;odpoledne"></textarea>
       <div class="row" style="margin-top:8px; margin-bottom:0;">
-        <button id="saveCsv">Uložit do lekce</button>
-        <button id="resetUnitCsv">Vrátit výchozí lekce</button>
+        <button id="saveCsv">Uložit slovíčka</button>
+        <button id="resetUnitCsv">Vrátit výchozí</button>
         <button id="clearUnitCsv">Vymazat lekci</button>
+      </div>
+
+      <hr class="sep" />
+
+      <strong>2) Čtení / rozhovor pro stejnou lekci</strong>
+      <div class="small">Formát řádku: <code>anglická věta;český překlad</code> nebo <code>Mluvčí|anglická věta;český překlad</code>.</div>
+      <textarea id="readText" placeholder="Erika|Hello, I'm Erika.;Ahoj, já jsem Erika."></textarea>
+      <div class="row" style="margin-top:8px; margin-bottom:0;">
+        <button id="saveRead">Uložit čtení</button>
+        <button id="resetRead">Vrátit výchozí čtení</button>
+        <button id="clearRead">Vymazat čtení</button>
       </div>
     </div>
   </div>
 
   <script>
     const STORAGE_KEY = "kniha_slovicka_units_v2";
+    const READ_STORAGE_KEY = "kniha_cteni_units_v1";
 
     const DEFAULT_UNITS = {
       1: [
@@ -428,41 +461,66 @@
       ].join("\n")
     };
 
-    function loadSavedUnits() {
+    const DEFAULT_READINGS = {
+      1: [
+        "Erika, Laura and Andreas go to a language school.;Erika, Laura a Andreas chodí do jazykové školy.",
+        "Erika wants to learn English and Laura and Andreas want to learn Czech.;Erika se chce učit anglicky a Laura a Andreas se chtějí učit česky.",
+        "They need Czech for their work.;Potřebují češtinu pro svou práci.",
+        "They work in the Czech Republic and they need to communicate with people.;Pracují v České republice a potřebují komunikovat s lidmi.",
+        "Erika needs English to communicate with international clients.;Erika potřebuje angličtinu ke komunikaci s mezinárodními klienty.",
+        "She travels a lot.;Hodně cestuje.",
+        "Erika|Hello, I'm Erika. This is Laura and Andreas.;Ahoj, já jsem Erika. Tohle je Laura a Andreas.",
+        "Jane|Hello, nice to meet you. My name's Jane and I am your English teacher.;Ahoj, těší mě. Jmenuji se Jane a jsem vaše učitelka angličtiny.",
+        "Andreas|Hello, Jane.;Ahoj, Jane.",
+        "Laura|Hello, nice to meet you.;Ahoj, těší mě."
+      ].join("\n")
+    };
+
+    function loadMap(key) {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(key);
         return raw ? JSON.parse(raw) : {};
       } catch {
         return {};
       }
     }
-
-    function saveUnitsMap(map) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
-    }
+    function saveMap(key, map) { localStorage.setItem(key, JSON.stringify(map)); }
 
     function getUnitRaw(unitNum) {
-      const saved = loadSavedUnits();
-      if (Object.prototype.hasOwnProperty.call(saved, String(unitNum))) {
-        return saved[String(unitNum)];
-      }
+      const saved = loadMap(STORAGE_KEY);
+      if (Object.prototype.hasOwnProperty.call(saved, String(unitNum))) return saved[String(unitNum)];
       return DEFAULT_UNITS[unitNum] || "";
+    }
+    function getReadRaw(unitNum) {
+      const saved = loadMap(READ_STORAGE_KEY);
+      if (Object.prototype.hasOwnProperty.call(saved, String(unitNum))) return saved[String(unitNum)];
+      return DEFAULT_READINGS[unitNum] || "";
     }
 
     function parseCsv(text) {
-      return text
-        .split(/\r?\n/)
-        .map(line => line.trim())
-        .filter(Boolean)
-        .map(line => {
-          const parts = line.split(";");
-          return {
-            en: (parts[0] || "").trim(),
-            sentence: (parts[1] || "").trim(),
-            cz: (parts.slice(2).join(";") || "").trim()
-          };
-        })
-        .filter(item => item.en && item.cz);
+      return text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(line => {
+        const parts = line.split(";");
+        return {
+          en: (parts[0] || "").trim(),
+          sentence: (parts[1] || "").trim(),
+          cz: (parts.slice(2).join(";") || "").trim()
+        };
+      }).filter(x => x.en && x.cz);
+    }
+
+    function parseReading(text) {
+      return text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(line => {
+        const [left, ...rest] = line.split(";");
+        const cz = rest.join(";").trim();
+        let speaker = "";
+        let en = (left || "").trim();
+        if (en.includes("|")) {
+          const sp = en.split("|");
+          speaker = sp[0].trim();
+          en = sp.slice(1).join("|").trim();
+        }
+        return { speaker, en, cz };
+      }).filter(x => x.en);
     }
 
     function shuffle(arr) {
@@ -474,9 +532,10 @@
       return copy;
     }
 
-    let currentGroup = 0; // 0..5 -> groups 1-6 .. 31-36
-    let currentUnit = 1;  // 1..36 or "all"
+    let currentGroup = 0;
+    let currentUnit = 1;
     let items = [];
+    let readLines = [];
     let index = 0;
     let mode = "cards";
     let hideAllCz = false;
@@ -484,6 +543,9 @@
     let quizAnswered = false;
     let correctCount = 0;
     let answeredCount = 0;
+    let speechRate = 1.0;
+    let readingSequenceActive = false;
+    let readingTimer = null;
 
     const groupBar = document.getElementById("groupBar");
     const unitBar = document.getElementById("unitBar");
@@ -496,14 +558,19 @@
     const scoreEl = document.getElementById("score");
     const cardsArea = document.getElementById("cardsArea");
     const quizArea = document.getElementById("quizArea");
+    const readingArea = document.getElementById("readingArea");
+    const readingList = document.getElementById("readingList");
+    const cardNav = document.getElementById("cardNav");
     const optionsEl = document.getElementById("optionsEl");
     const feedbackEl = document.getElementById("feedbackEl");
     const emptyState = document.getElementById("emptyState");
     const emptyTitle = document.getElementById("emptyTitle");
+    const emptyHint = document.getElementById("emptyHint");
     const cardContent = document.getElementById("cardContent");
     const csvPanel = document.getElementById("csvPanel");
     const csvUnitSelect = document.getElementById("csvUnitSelect");
     const csvText = document.getElementById("csvText");
+    const readText = document.getElementById("readText");
 
     for (let u = 1; u <= 36; u++) {
       const opt = document.createElement("option");
@@ -512,16 +579,34 @@
       csvUnitSelect.appendChild(opt);
     }
 
+    function stopReading() {
+      readingSequenceActive = false;
+      if (readingTimer) clearTimeout(readingTimer);
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      document.querySelectorAll(".reading-line").forEach(el => el.classList.remove("speaking"));
+    }
+
+    function speak(text, rate = speechRate, onEnd = null) {
+      if (!text || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = rate;
+      if (onEnd) u.onend = onEnd;
+      window.speechSynthesis.speak(u);
+    }
+
     function loadActiveItems() {
+      stopReading();
       if (currentUnit === "all") {
         const start = currentGroup * 6 + 1;
-        let combined = [];
-        for (let u = start; u < start + 6; u++) {
-          combined = combined.concat(parseCsv(getUnitRaw(u)));
-        }
-        items = combined;
+        items = [];
+        for (let u = start; u < start + 6; u++) items = items.concat(parseCsv(getUnitRaw(u)));
+        readLines = [];
+        for (let u = start; u < start + 6; u++) readLines = readLines.concat(parseReading(getReadRaw(u)));
       } else {
         items = parseCsv(getUnitRaw(currentUnit));
+        readLines = parseReading(getReadRaw(currentUnit));
       }
       index = 0;
       revealedOnce = false;
@@ -535,9 +620,8 @@
       groupBar.innerHTML = "";
       for (let g = 0; g < 6; g++) {
         const start = g * 6 + 1;
-        const end = start + 5;
         const btn = document.createElement("button");
-        btn.textContent = `${start}–${end}`;
+        btn.textContent = `${start}–${start + 5}`;
         if (g === currentGroup) btn.classList.add("active");
         btn.onclick = () => {
           currentGroup = g;
@@ -551,7 +635,7 @@
       const start = currentGroup * 6 + 1;
       let groupTotal = 0;
       for (let u = start; u < start + 6; u++) {
-        const count = parseCsv(getUnitRaw(u)).length;
+        const count = mode === "read" ? parseReading(getReadRaw(u)).length : parseCsv(getUnitRaw(u)).length;
         groupTotal += count;
         const btn = document.createElement("button");
         btn.textContent = `U${u}`;
@@ -576,15 +660,6 @@
       unitBar.appendChild(allBtn);
     }
 
-    function speak(text) {
-      if (!text || !("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = "en-US";
-      u.rate = 0.95;
-      window.speechSynthesis.speak(u);
-    }
-
     function buildQuizOptions(correctItem) {
       const pool = shuffle(items.filter(x => x.cz !== correctItem.cz));
       const distractors = [];
@@ -595,7 +670,100 @@
       return shuffle([correctItem.cz, ...distractors]);
     }
 
+    function renderReading() {
+      cardContent.style.display = "none";
+      cardNav.style.display = "none";
+      if (!readLines.length) {
+        readingArea.style.display = "none";
+        emptyState.style.display = "block";
+        counterEl.textContent = "0 řádků";
+        scoreEl.textContent = "";
+        emptyTitle.textContent = currentUnit === "all"
+          ? `Skupina ${currentGroup * 6 + 1}–${currentGroup * 6 + 6} nemá žádné čtení`
+          : `Unit ${currentUnit} zatím nemá čtení`;
+        emptyHint.innerHTML = "Otevři tlačítko <b>CSV</b> nahoře a vlož rozhovor nebo text v části <b>2) Čtení</b>.";
+        return;
+      }
+
+      emptyState.style.display = "none";
+      readingArea.style.display = "block";
+      counterEl.textContent = `${readLines.length} vět`;
+      scoreEl.textContent = `Rychlost: ${speechRate}×`;
+      readingList.innerHTML = "";
+
+      readLines.forEach((line, i) => {
+        const div = document.createElement("div");
+        div.className = "reading-line";
+        div.id = `read-line-${i}`;
+
+        const top = document.createElement("div");
+        top.className = "reading-top";
+
+        const enDiv = document.createElement("div");
+        enDiv.className = "reading-en";
+        if (line.speaker) {
+          const sp = document.createElement("span");
+          sp.className = "speaker";
+          sp.textContent = `${line.speaker}:`;
+          enDiv.appendChild(sp);
+        }
+        enDiv.appendChild(document.createTextNode(line.en));
+
+        const playBtn = document.createElement("button");
+        playBtn.textContent = "🔊";
+        playBtn.title = "Přehrát větu";
+        playBtn.onclick = () => {
+          stopReading();
+          div.classList.add("speaking");
+          speak(line.en, speechRate, () => div.classList.remove("speaking"));
+        };
+
+        top.appendChild(enDiv);
+        top.appendChild(playBtn);
+        div.appendChild(top);
+
+        if (line.cz) {
+          const czDiv = document.createElement("div");
+          czDiv.className = "reading-cz";
+          czDiv.textContent = line.cz;
+          if (hideAllCz) czDiv.classList.add("hidden-cz");
+          div.appendChild(czDiv);
+          div.onclick = (e) => {
+            if (e.target === playBtn) return;
+            czDiv.classList.toggle("hidden-cz");
+          };
+        }
+
+        readingList.appendChild(div);
+      });
+    }
+
+    function playReadingSequence(pos) {
+      if (!readingSequenceActive || pos >= readLines.length) {
+        stopReading();
+        return;
+      }
+      document.querySelectorAll(".reading-line").forEach(el => el.classList.remove("speaking"));
+      const lineEl = document.getElementById(`read-line-${pos}`);
+      if (lineEl) {
+        lineEl.classList.add("speaking");
+        lineEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      speak(readLines[pos].en, speechRate, () => {
+        if (!readingSequenceActive) return;
+        readingTimer = setTimeout(() => playReadingSequence(pos + 1), 450);
+      });
+    }
+
     function render() {
+      if (mode === "read") {
+        renderReading();
+        return;
+      }
+
+      readingArea.style.display = "none";
+      cardNav.style.display = "flex";
+
       if (!items.length) {
         counterEl.textContent = "0 / 0";
         scoreEl.textContent = "";
@@ -604,6 +772,7 @@
         emptyTitle.textContent = currentUnit === "all"
           ? `Skupina ${currentGroup * 6 + 1}–${currentGroup * 6 + 6} je prázdná`
           : `Unit ${currentUnit} je zatím prázdná`;
+        emptyHint.innerHTML = "Otevři tlačítko <b>CSV</b> nahoře, vyber tuto lekci a vlož nebo nahraj její slovíčka.";
         return;
       }
 
@@ -611,9 +780,7 @@
       cardContent.style.display = "block";
       const item = items[index];
       counterEl.textContent = `${index + 1} / ${items.length}`;
-      scoreEl.textContent = mode === "quiz" && answeredCount > 0
-        ? `Skóre: ${correctCount} / ${answeredCount}`
-        : "";
+      scoreEl.textContent = mode === "quiz" && answeredCount > 0 ? `Skóre: ${correctCount} / ${answeredCount}` : "";
 
       wordEl.textContent = item.en;
       if (item.sentence) {
@@ -666,12 +833,20 @@
       scoreEl.textContent = `Skóre: ${correctCount} / ${answeredCount}`;
     }
 
-    document.getElementById("playWord").onclick = () => items.length && speak(items[index].en);
-    document.getElementById("playSentence").onclick = () => items.length && speak(items[index].sentence);
-    revealBtn.onclick = () => {
-      revealedOnce = !revealedOnce;
+    function setMode(newMode) {
+      stopReading();
+      mode = newMode;
+      revealedOnce = false;
+      document.getElementById("modeCards").classList.toggle("active", mode === "cards");
+      document.getElementById("modeQuiz").classList.toggle("active", mode === "quiz");
+      document.getElementById("modeRead").classList.toggle("active", mode === "read");
+      renderNavBars();
       render();
-    };
+    }
+
+    document.getElementById("playWord").onclick = () => items.length && speak(items[index].en, speechRate);
+    document.getElementById("playSentence").onclick = () => items.length && speak(items[index].sentence, speechRate);
+    revealBtn.onclick = () => { revealedOnce = !revealedOnce; render(); };
 
     document.getElementById("toggleHideAll").onclick = (e) => {
       hideAllCz = !hideAllCz;
@@ -681,27 +856,33 @@
     };
 
     document.getElementById("shuffleBtn").onclick = () => {
-      if (items.length < 2) return;
+      if (mode === "read" || items.length < 2) return;
       items = shuffle(items);
       index = 0;
       revealedOnce = false;
       render();
     };
 
-    document.getElementById("modeCards").onclick = () => {
-      mode = "cards";
-      revealedOnce = false;
-      document.getElementById("modeCards").classList.add("active");
-      document.getElementById("modeQuiz").classList.remove("active");
-      render();
-    };
+    document.getElementById("modeCards").onclick = () => setMode("cards");
+    document.getElementById("modeQuiz").onclick = () => setMode("quiz");
+    document.getElementById("modeRead").onclick = () => setMode("read");
 
-    document.getElementById("modeQuiz").onclick = () => {
-      mode = "quiz";
-      document.getElementById("modeQuiz").classList.add("active");
-      document.getElementById("modeCards").classList.remove("active");
-      render();
+    document.getElementById("playAllRead").onclick = () => {
+      if (!readLines.length) return;
+      stopReading();
+      readingSequenceActive = true;
+      playReadingSequence(0);
     };
+    document.getElementById("stopRead").onclick = stopReading;
+
+    document.querySelectorAll(".speed-btn").forEach(btn => {
+      btn.onclick = () => {
+        speechRate = Number(btn.dataset.rate);
+        document.querySelectorAll(".speed-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        if (mode === "read") scoreEl.textContent = `Rychlost: ${speechRate}×`;
+      };
+    });
 
     document.getElementById("prevBtn").onclick = () => {
       if (!items.length) return;
@@ -709,7 +890,6 @@
       revealedOnce = false;
       render();
     };
-
     document.getElementById("nextBtn").onclick = () => {
       if (!items.length) return;
       index = (index + 1) % items.length;
@@ -717,42 +897,39 @@
       render();
     };
 
-    function syncCsvTextarea() {
+    function syncCsvTextareas() {
       const u = Number(csvUnitSelect.value);
       csvText.value = getUnitRaw(u);
+      readText.value = getReadRaw(u);
     }
 
     document.getElementById("toggleCsv").onclick = () => {
       csvPanel.classList.toggle("open");
       if (csvPanel.classList.contains("open")) {
         if (currentUnit !== "all") csvUnitSelect.value = String(currentUnit);
-        syncCsvTextarea();
+        syncCsvTextareas();
       }
     };
-
-    csvUnitSelect.onchange = syncCsvTextarea;
+    csvUnitSelect.onchange = syncCsvTextareas;
 
     document.getElementById("csvFile").onchange = (e) => {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
-        csvText.value = reader.result;
-      };
+      reader.onload = () => { csvText.value = reader.result; };
       reader.readAsText(file, "utf-8");
     };
 
     document.getElementById("saveCsv").onclick = () => {
       const u = Number(csvUnitSelect.value);
       const raw = csvText.value.trim();
-      const parsed = parseCsv(raw);
-      if (!parsed.length) {
+      if (!parseCsv(raw).length) {
         alert("Nepodařilo se načíst žádné řádky (čekám formát: slovo;věta;česky).");
         return;
       }
-      const saved = loadSavedUnits();
+      const saved = loadMap(STORAGE_KEY);
       saved[String(u)] = raw;
-      saveUnitsMap(saved);
+      saveMap(STORAGE_KEY, saved);
       currentGroup = Math.floor((u - 1) / 6);
       currentUnit = u;
       csvPanel.classList.remove("open");
@@ -761,10 +938,10 @@
 
     document.getElementById("resetUnitCsv").onclick = () => {
       const u = Number(csvUnitSelect.value);
-      const saved = loadSavedUnits();
+      const saved = loadMap(STORAGE_KEY);
       delete saved[String(u)];
-      saveUnitsMap(saved);
-      syncCsvTextarea();
+      saveMap(STORAGE_KEY, saved);
+      syncCsvTextareas();
       currentGroup = Math.floor((u - 1) / 6);
       currentUnit = u;
       loadActiveItems();
@@ -772,10 +949,50 @@
 
     document.getElementById("clearUnitCsv").onclick = () => {
       const u = Number(csvUnitSelect.value);
-      const saved = loadSavedUnits();
+      const saved = loadMap(STORAGE_KEY);
       saved[String(u)] = "";
-      saveUnitsMap(saved);
+      saveMap(STORAGE_KEY, saved);
       csvText.value = "";
+      currentGroup = Math.floor((u - 1) / 6);
+      currentUnit = u;
+      loadActiveItems();
+    };
+
+    document.getElementById("saveRead").onclick = () => {
+      const u = Number(csvUnitSelect.value);
+      const raw = readText.value.trim();
+      if (!parseReading(raw).length) {
+        alert("Nepodařilo se načíst žádné řádky čtení.");
+        return;
+      }
+      const saved = loadMap(READ_STORAGE_KEY);
+      saved[String(u)] = raw;
+      saveMap(READ_STORAGE_KEY, saved);
+      currentGroup = Math.floor((u - 1) / 6);
+      currentUnit = u;
+      mode = "read";
+      csvPanel.classList.remove("open");
+      loadActiveItems();
+      setMode("read");
+    };
+
+    document.getElementById("resetRead").onclick = () => {
+      const u = Number(csvUnitSelect.value);
+      const saved = loadMap(READ_STORAGE_KEY);
+      delete saved[String(u)];
+      saveMap(READ_STORAGE_KEY, saved);
+      syncCsvTextareas();
+      currentGroup = Math.floor((u - 1) / 6);
+      currentUnit = u;
+      loadActiveItems();
+    };
+
+    document.getElementById("clearRead").onclick = () => {
+      const u = Number(csvUnitSelect.value);
+      const saved = loadMap(READ_STORAGE_KEY);
+      saved[String(u)] = "";
+      saveMap(READ_STORAGE_KEY, saved);
+      readText.value = "";
       currentGroup = Math.floor((u - 1) / 6);
       currentUnit = u;
       loadActiveItems();
