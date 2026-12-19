@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Slovíčka – Kartičky &amp; Test A/B/C</title>
+  <style>
+    :root {
+      --bg: #121417;
+      --panel: #1b1f24;
+      --card: #22272e;
+      --text: #eef2f6;
+      --muted: #9aa5b4;
+      --accent: #4ea8de;
+      --ok: #2ecc71;
+      --err: #e74c3c;
+      --border: #323944;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+    .app { width: 100%; max-width: 680px; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    h1 { font-size: 1.15rem; margin: 0; font-weight: 600; }
+    .modes, .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); }
+    button.active { background: var(--accent); color: #0b1117; border-color: var(--accent); font-weight: 600; }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .word-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .word { font-size: 2rem; font-weight: 700; letter-spacing: 0.2px; }
+    .sentence-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .sentence { font-size: 1.1rem; color: #dce4ee; }
+    .cz-box {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--panel);
+      border: 1px dashed var(--border);
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .cz-text { font-size: 1.15rem; font-weight: 600; }
+    .hidden-cz { visibility: hidden; }
+    .quiz-options {
+      margin-top: 16px;
+      display: grid;
+      gap: 10px;
+    }
+    .opt {
+      text-align: left;
+      padding: 13px 15px;
+      font-size: 1.05rem;
+      background: var(--panel);
+    }
+    .opt.ok { background: rgba(46, 204, 113, 0.2); border-color: var(--ok); }
+    .opt.err { background: rgba(231, 76, 60, 0.2); border-color: var(--err); }
+    .nav {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .csv-panel {
+      margin-top: 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: none;
+    }
+    .csv-panel.open { display: block; }
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      margin-top: 8px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: monospace;
+      font-size: 0.9rem;
+    }
+    .small { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>📘 Slovíčka z knihy</h1>
+      <div class="modes">
+        <button id="modeCards" class="active">Kartičky</button>
+        <button id="modeQuiz">Test A/B/C</button>
+      </div>
+      <div class="actions">
+        <button id="toggleHideAll">Skrýt češtinu: VYP</button>
+        <button id="toggleCsv">CSV</button>
+      </div>
+    </header>
+
+    <div class="meta">
+      <span id="counter">1 / 1</span>
+      <span id="score"></span>
+    </div>
+
+    <div class="card">
+      <div class="word-row">
+        <div class="word" id="wordEl"></div>
+        <button id="playWord" aria-label="Přehrát slovíčko">🔊 Slovo</button>
+      </div>
+
+      <div class="sentence-box" id="sentenceBox">
+        <div class="sentence" id="sentenceEl"></div>
+        <button id="playSentence" aria-label="Přehrát větu">🔊 Věta</button>
+      </div>
+
+      <div id="cardsArea">
+        <div class="cz-box">
+          <div class="cz-text" id="czEl"></div>
+          <button id="revealBtn">Odkrýt</button>
+        </div>
+      </div>
+
+      <div id="quizArea" style="display:none;">
+        <div class="quiz-options" id="optionsEl"></div>
+        <div class="small" id="feedbackEl"></div>
+      </div>
+    </div>
+
+    <div class="nav">
+      <button id="prevBtn">← Předchozí</button>
+      <button id="nextBtn">Další →</button>
+    </div>
+
+    <div class="csv-panel" id="csvPanel">
+      <strong>Načíst CSV (slovíčko;věta;česky)</strong>
+      <div class="small">Vyber soubor nebo vlož řádky oddělené středníkem. Uloží se do prohlížeče.</div>
+      <input type="file" id="csvFile" accept=".csv,.txt" style="margin-top:8px;" />
+      <textarea id="csvText" placeholder="afternoon;Good afternoon.;odpoledne"></textarea>
+      <div class="actions" style="margin-top:8px;">
+        <button id="saveCsv">Uložit a použít</button>
+        <button id="resetCsv">Vrátit výchozí</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "kniha_slovicka_csv_v1";
+    const DEFAULT_CSV = [
+        "afternoon;Good afternoon.;odpoledne",
+        "agency;It's a Danish agency.;agentura",
+        "and;Martin and Oliver are twins.;a",
+        "at;I work at a travel agency.;na, v, při, u",
+        "be;To be or not to be.;být",
+        "client;That client is from the Czech Republic.;klient",
+        "colleague;Peter is my colleague.;kolega, spolupracovník",
+        "come;Come and meet my friend.;přijít",
+        "come from;I come from the Czech Republic.;pocházet z",
+        "communicate;They communicate with people.;komunikovat, dorozumět se",
+        "communication;Good communication is important.;dorozumívání",
+        "daughter;This is my daughter Sandra.;dcera",
+        "evening;Good evening.;večer",
+        "family;This is my family.;rodina",
+        "for;I need English for work.;pro, na, za, do",
+        "friend;Laura is my friend.;přítel, přítelkyně",
+        "from;Andreas is from Denmark.;z, od",
+        "go;I go to a language school.;jít",
+        "good;Good morning.;dobrý",
+        "good bye;Good bye.;na shledanou",
+        "hello;Hello, Peter.;ahoj",
+        "hi;Hi, I'm Laura.;ahoj",
+        "husband;That is my husband.;manžel",
+        "I;I'm Czech.;já, já jsem",
+        "in;I am in Boston.;v, do, na",
+        "international;This is International travel agency.;mezinárodní",
+        "is;Martin is my son.;je",
+        "it;It is Scantravel.;to",
+        "language;English is an international language.;jazyk, řeč",
+        "language school;I go to a language school.;jazyková škola",
+        "later;See you later.;později, pozdější",
+        "learn;Erika wants to learn English.;učit se",
+        "live;I live in the Czech Republic.;žít, bydlet",
+        "me;It is for me.;mě, mně",
+        "meet;Come and meet my friend.;setkat se",
+        "morning;I am at school in the morning.;ráno",
+        "my;Erika is my friend.;můj",
+        "name;My name is Eva.;jméno",
+        "need;I need English for work.;potřebovat",
+        "nice;Nice to meet you.;pěkný",
+        "night;Good night.;noc",
+        "over there;That is her friend over there.;tam, tamhle",
+        "people;These people are Czech.;lidé",
+        "school;Erika is in school in the morning.;škola",
+        "see;See you at school.;vidět",
+        "son;He is my son.;syn",
+        "teacher;Erika is not a teacher.;učitel",
+        "that;That is Peter over there.;tamto, tamten",
+        "their;Martin is their brother.;jejich",
+        "these;These clients are from the Czech Republic.;tito",
+        "they;They are over there.;oni",
+        "this;This is Peter.;tento",
+        "those;Those clients are from Denmark.;tamti",
+        "to;I want to go to school.;k, ku, do, na",
+        "travel;I like to travel.;cestovat",
+        "travel agency;I work at a travel agency.;cestovní kancelář",
+        "twins;Martin and Oliver are twins.;dvojčata",
+        "want;Laura wants to learn Czech.;chtít",
+        "we;We are at school.;my",
+        "with;Peter with Erika.;s",
+        "work;We work at a travel agency.;pracovat, práce",
+        "you;You are at school.;ty, vy",
+        "your;Your son is at school.;tvůj, váš",
+    ].join("\n");
+
+    function parseCsv(text) {
+      return text
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(Boolean)
+        .map(line => {
+          const parts = line.split(";");
+          return {
+            en: (parts[0] || "").trim(),
+            sentence: (parts[1] || "").trim(),
+            cz: (parts.slice(2).join(";") || "").trim()
+          };
+        })
+        .filter(item => item.en && item.cz);
+    }
+
+    let items = parseCsv(localStorage.getItem(STORAGE_KEY) || DEFAULT_CSV);
+    let index = 0;
+    let mode = "cards";
+    let hideAllCz = false;
+    let revealedOnce = false;
+    let quizAnswered = false;
+    let correctCount = 0;
+    let answeredCount = 0;
+    let currentOptions = [];
+
+    const wordEl = document.getElementById("wordEl");
+    const sentenceEl = document.getElementById("sentenceEl");
+    const sentenceBox = document.getElementById("sentenceBox");
+    const czEl = document.getElementById("czEl");
+    const revealBtn = document.getElementById("revealBtn");
+    const counterEl = document.getElementById("counter");
+    const scoreEl = document.getElementById("score");
+    const cardsArea = document.getElementById("cardsArea");
+    const quizArea = document.getElementById("quizArea");
+    const optionsEl = document.getElementById("optionsEl");
+    const feedbackEl = document.getElementById("feedbackEl");
+
+    function speak(text) {
+      if (!text || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = 0.95;
+      window.speechSynthesis.speak(u);
+    }
+
+    function shuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildQuizOptions(correctItem) {
+      const pool = shuffle(items.filter(x => x.cz !== correctItem.cz));
+      const distractors = pool.slice(0, 2).map(x => x.cz);
+      return shuffle([correctItem.cz, ...distractors]);
+    }
+
+    function render() {
+      if (!items.length) return;
+      const item = items[index];
+      counterEl.textContent = `${index + 1} / ${items.length}`;
+      scoreEl.textContent = mode === "quiz" && answeredCount > 0
+        ? `Skóre: ${correctCount} / ${answeredCount}`
+        : "";
+
+      wordEl.textContent = item.en;
+      if (item.sentence) {
+        sentenceBox.style.display = "flex";
+        sentenceEl.textContent = item.sentence;
+      } else {
+        sentenceBox.style.display = "none";
+        sentenceEl.textContent = "";
+      }
+
+      if (mode === "cards") {
+        cardsArea.style.display = "block";
+        quizArea.style.display = "none";
+        czEl.textContent = item.cz;
+        const hidden = hideAllCz && !revealedOnce;
+        czEl.classList.toggle("hidden-cz", hidden);
+        revealBtn.textContent = hidden ? "Odkrýt" : "Skrýt";
+      } else {
+        cardsArea.style.display = "none";
+        quizArea.style.display = "block";
+        feedbackEl.textContent = "";
+        quizAnswered = false;
+        currentOptions = buildQuizOptions(item);
+        const letters = ["A", "B", "C"];
+        optionsEl.innerHTML = "";
+        currentOptions.forEach((optText, i) => {
+          const btn = document.createElement("button");
+          btn.className = "opt";
+          btn.textContent = `${letters[i]}) ${optText}`;
+          btn.onclick = () => checkAnswer(btn, optText, item.cz);
+          optionsEl.appendChild(btn);
+        });
+      }
+    }
+
+    function checkAnswer(clickedBtn, chosen, correct) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      answeredCount++;
+      const allBtns = optionsEl.querySelectorAll("button.opt");
+      allBtns.forEach(b => {
+        if (b.textContent.endsWith(correct)) b.classList.add("ok");
+      });
+      if (chosen === correct) {
+        correctCount++;
+        feedbackEl.textContent = "Správně.";
+      } else {
+        clickedBtn.classList.add("err");
+        feedbackEl.textContent = `Správně je: ${correct}`;
+      }
+      scoreEl.textContent = `Skóre: ${correctCount} / ${answeredCount}`;
+    }
+
+    document.getElementById("playWord").onclick = () => speak(items[index].en);
+    document.getElementById("playSentence").onclick = () => speak(items[index].sentence);
+
+    revealBtn.onclick = () => {
+      revealedOnce = !revealedOnce;
+      render();
+    };
+
+    document.getElementById("toggleHideAll").onclick = (e) => {
+      hideAllCz = !hideAllCz;
+      revealedOnce = false;
+      e.target.textContent = `Skrýt češtinu: ${hideAllCz ? "ZAP" : "VYP"}`;
+      render();
+    };
+
+    document.getElementById("modeCards").onclick = () => {
+      mode = "cards";
+      revealedOnce = false;
+      document.getElementById("modeCards").classList.add("active");
+      document.getElementById("modeQuiz").classList.remove("active");
+      render();
+    };
+
+    document.getElementById("modeQuiz").onclick = () => {
+      mode = "quiz";
+      document.getElementById("modeQuiz").classList.add("active");
+      document.getElementById("modeCards").classList.remove("active");
+      render();
+    };
+
+    document.getElementById("prevBtn").onclick = () => {
+      index = (index - 1 + items.length) % items.length;
+      revealedOnce = false;
+      render();
+    };
+
+    document.getElementById("nextBtn").onclick = () => {
+      index = (index + 1) % items.length;
+      revealedOnce = false;
+      render();
+    };
+
+    const csvPanel = document.getElementById("csvPanel");
+    document.getElementById("toggleCsv").onclick = () => {
+      csvPanel.classList.toggle("open");
+      document.getElementById("csvText").value = localStorage.getItem(STORAGE_KEY) || DEFAULT_CSV;
+    };
+
+    document.getElementById("csvFile").onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("csvText").value = reader.result;
+      };
+      reader.readAsText(file, "utf-8");
+    };
+
+    document.getElementById("saveCsv").onclick = () => {
+      const raw = document.getElementById("csvText").value;
+      const parsed = parseCsv(raw);
+      if (!parsed.length) {
+        alert("Nepodařilo se načíst žádné řádky (čekám formát: slovo;věta;česky).");
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY, raw);
+      items = parsed;
+      index = 0;
+      correctCount = 0;
+      answeredCount = 0;
+      revealedOnce = false;
+      csvPanel.classList.remove("open");
+      render();
+    };
+
+    document.getElementById("resetCsv").onclick = () => {
+      localStorage.removeItem(STORAGE_KEY);
+      items = parseCsv(DEFAULT_CSV);
+      index = 0;
+      correctCount = 0;
+      answeredCount = 0;
+      revealedOnce = false;
+      document.getElementById("csvText").value = DEFAULT_CSV;
+      render();
+    };
+
+    render();
+  </script>
+</body>
+</html>
