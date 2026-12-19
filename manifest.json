@@ -1,0 +1,9 @@
+{
+  "name": "Slovíčka z knihy",
+  "short_name": "Slovíčka",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#121417",
+  "theme_color": "#121417",
+  "orientation": "portrait"
+}
