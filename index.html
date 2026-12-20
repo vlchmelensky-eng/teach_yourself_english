@@ -359,226 +359,23 @@
     </div>
   </div>
 
+  <!-- Prázdné slovníky, které naplní externí soubory ze složky data/ -->
+  <script>
+    const DEFAULT_UNITS = {};
+    const DEFAULT_READINGS = {};
+    const DEFAULT_EXERCISES = {};
+  </script>
+
+  <!-- Tady přidávej další lekce (data/unit3.js, data/unit4.js ... až po unit36.js) -->
+  <script src="data/unit1.js"></script>
+  <script src="data/unit2.js"></script>
+  <script src="data/unit3.js"></script>
+
   <script>
     const STORAGE_KEY = "kniha_slovicka_units_v2";
     const READ_STORAGE_KEY = "kniha_cteni_units_v1";
     const EX_STORAGE_KEY = "kniha_cviceni_units_v1";
     const MISTAKES_KEY = "kniha_chyby_v1";
-
-    const DEFAULT_UNITS = {
-      1: [
-        "afternoon;Good afternoon.;odpoledne",
-        "agency;It's a Danish agency.;agentura",
-        "and;Martin and Oliver are twins.;a",
-        "at;I work at a travel agency.;na, v, při, u",
-        "be;To be or not to be.;být",
-        "client;That client is from the Czech Republic.;klient",
-        "colleague;Peter is my colleague.;kolega, spolupracovník",
-        "come;Come and meet my friend.;přijít",
-        "come from;I come from the Czech Republic.;pocházet z",
-        "communicate;They communicate with people.;komunikovat, dorozumět se",
-        "communication;Good communication is important.;dorozumívání",
-        "daughter;This is my daughter Sandra.;dcera",
-        "evening;Good evening.;večer",
-        "family;This is my family.;rodina",
-        "for;I need English for work.;pro, na, za, do",
-        "friend;Laura is my friend.;přítel, přítelkyně",
-        "from;Andreas is from Denmark.;z, od",
-        "go;I go to a language school.;jít",
-        "good;Good morning.;dobrý",
-        "good bye;Good bye.;na shledanou",
-        "hello;Hello, Peter.;ahoj",
-        "hi;Hi, I'm Laura.;ahoj",
-        "husband;That is my husband.;manžel",
-        "I;I'm Czech.;já, já jsem",
-        "in;I am in Boston.;v, do, na",
-        "international;This is International travel agency.;mezinárodní",
-        "is;Martin is my son.;je",
-        "it;It is Scantravel.;to",
-        "language;English is an international language.;jazyk, řeč",
-        "language school;I go to a language school.;jazyková škola",
-        "later;See you later.;později, pozdější",
-        "learn;Erika wants to learn English.;učit se",
-        "live;I live in the Czech Republic.;žít, bydlet",
-        "me;It is for me.;mě, mně",
-        "meet;Come and meet my friend.;setkat se",
-        "morning;I am at school in the morning.;ráno",
-        "my;Erika is my friend.;můj",
-        "name;My name is Eva.;jméno",
-        "need;I need English for work.;potřebovat",
-        "nice;Nice to meet you.;pěkný",
-        "night;Good night.;noc",
-        "over there;That is her friend over there.;tam, tamhle",
-        "people;These people are Czech.;lidé",
-        "school;Erika is in school in the morning.;škola",
-        "see;See you at school.;vidět",
-        "son;He is my son.;syn",
-        "teacher;Erika is not a teacher.;učitel",
-        "that;That is Peter over there.;tamto, tamten",
-        "their;Martin is their brother.;jejich",
-        "these;These clients are from the Czech Republic.;tito",
-        "they;They are over there.;oni",
-        "this;This is Peter.;tento",
-        "those;Those clients are from Denmark.;tamti",
-        "to;I want to go to school.;k, ku, do, na",
-        "travel;I like to travel.;cestovat",
-        "travel agency;I work at a travel agency.;cestovní kancelář",
-        "twins;Martin and Oliver are twins.;dvojčata",
-        "want;Laura wants to learn Czech.;chtít",
-        "we;We are at school.;my",
-        "with;Peter with Erika.;s",
-        "work;We work at a travel agency.;pracovat, práce",
-        "you;You are at school.;ty, vy",
-        "your;Your son is at school.;tvůj, váš"
-      ].join("\n"),
-      2: [
-        "actually;Actually, he's Tom's friend.;ve skutečnosti, vlastně",
-        "also;She is also at the language school.;rovněž, také",
-        "any;Has she any children?;nějaký",
-        "apple;She has got two apples.;jablko",
-        "au-pair;Sandra is an au pair.;pomocnice v domácnosti v zahraničí",
-        "baby;This baby is very young.;dítě",
-        "bank;He works in a bank.;banka",
-        "beautiful;She has beautiful hair.;krásný, skvělý",
-        "beauty;;krása",
-        "big;They have a big house.;velký",
-        "black;That black cat is Noira.;černý",
-        "boy;He is a big boy.;chlapec",
-        "boyfriend;Sandra has a boyfriend.;přítel, nápadník",
-        "blond;She has got blond hair.;světlý, blond",
-        "brown;She has brown hair.;hnědý",
-        "but;;ale",
-        "car;I have car.;auto",
-        "care;They take care of my children.;starat se, péče",
-        "cat;I have a cat at home.;kočka",
-        "child;Oliver is my child.;dítě",
-        "children;They have two children.;děti",
-        "country;The Czech Republic is my country.;země, stát, vlast",
-        "dark;She has got dark hair.;tmavý",
-        "day;Have a nice day.;den",
-        "delicious;This sandwich is delicious.;chutný, lahodný",
-        "director;He is a director.;ředitel",
-        "do;;dělat, (rovněž) pomocné sloveso",
-        "does;;pomocné sloveso v 3. osobě jedn. č.",
-        "doctor;She is a doctor.;lékař, lékařka",
-        "dog;They have one dog and two cats.;pes",
-        "energetic;She is very energetic.;energický",
-        "engineer;That man is an engineer.;inženýr",
-        "finance;She is a finance manager at the agency.;finanční, finance",
-        "fish;I like fish.;ryba",
-        "friendly;They are very friendly.;přátelský, přívětivý",
-        "garden;We have a garden.;zahrada",
-        "girlfriend;He has a new girlfriend.;přítelkyně",
-        "granddaughter;She has two granddaughters.;vnučka",
-        "grandmother;My grandmother is very old.;babička",
-        "hair;She has long hair.;vlasy",
-        "(s/he) has;She has a friend.;má",
-        "have;We have a dog.;mít",
-        "have got;He has got a pretty wife.;mít",
-        "he;He is a nice man.;on",
-        "her;Her boyfriend is English.;její, ji",
-        "here;Petr is here.;zde, tu",
-        "his;His child is very lively.;jeho",
-        "house;They have a nice house.;dům",
-        "how;How old are you?;jak",
-        "lively;Martin is a very lively child.;živý",
-        "long;She has long hair.;dlouhý, dlouho",
-        "love;I love you.;láska, mít rád, milovat",
-        "man;He is tall man.;muž, člověk",
-        "men;;muži",
-        "manager;She is a finance manager.;ředitel, šéf, manažer",
-        "married;Laura is not married.;ženatý, vdaná",
-        "not;He is not Czech.;částice ne-",
-        "now;He is not here now.;nyní",
-        "of;north of Prague;z, od",
-        "office;He is in the office.;kancelář, úřad",
-        "oh;Oh yes, it is OK.;ach",
-        "old;My grandmother is old.;starý",
-        "our;Our director is not old.;náš",
-        "parent(s);My parents are not here now.;rodič/e",
-        "photo;I've got photos of my children.;fotografie",
-        "picture;This picture is very nice.;obraz",
-        "potato;We often eat potatoes.;brambor",
-        "pretty;She is very pretty.;pěkný, krásný",
-        "public, public relations;;veřejnost, veřejný, styk s veřejností",
-        "public relation officer;She is a public relation officer.;tiskový mluvčí",
-        "pupil;Martin is a good pupil.;žák",
-        "relation;They have good relations.;vztah",
-        "sandwich;Have a tuna sandwich.;sendvič",
-        "she;She is my sister.;ona",
-        "shelf;Put the book on the shelf.;polička",
-        "shelves;;poličky",
-        "short;Sandra has short hair.;krátký",
-        "shoulder-length hair;The child has shoulder-length hair.;vlasy po ramena",
-        "single;She is not married, she is single.;samotný, svobodný",
-        "slim;Sandra is slim.;štíhlý, útlý, tenký",
-        "special;It is a very special day.;zvláštní, mimořádný",
-        "student;Tom is a very good student.;student",
-        "take;Take your photos.;vzít",
-        "take care of;Sandra takes care of two children.;starat se",
-        "tall;Petr is a tall man.;vysoký",
-        "thing;Take these things with you.;věc",
-        "think;Think about it.;myslet",
-        "time;It takes a long time.;čas",
-        "tuna;Oliver has a tuna sandwich.;tuňák",
-        "tuna sandwich;;sendvič s tuňákem",
-        "university;Sandra is not a student at the university.;univerzita",
-        "very;She is very old.;velmi",
-        "vet;Petr is a vet.;veterinář",
-        "well;I am not well.;dobře, nuže",
-        "where;Where is Sandra?;kde",
-        "white;The old man has white hair.;bílý",
-        "who;Who is here?;kdo",
-        "wife;My wife is a teacher.;manželka",
-        "wives;;manželky",
-        "woman;She is not an old woman.;žena",
-        "women;;ženy",
-        "yes;Yes, I am a student here.;ano",
-        "young;My wife is young.;mladý"
-      ].join("\n")
-    };
-
-    const DEFAULT_READINGS = {
-      1: [
-        "Erika, Laura and Andreas go to a language school.;Erika, Laura a Andreas chodí do jazykové školy.",
-        "Erika wants to learn English and Laura and Andreas want to learn Czech.;Erika se chce učit anglicky a Laura a Andreas se chtějí učit česky.",
-        "They need Czech for their work.;Potřebují češtinu pro svou práci.",
-        "They work in the Czech Republic and they need to communicate with people.;Pracují v České republice a potřebují komunikovat s lidmi.",
-        "Erika needs English to communicate with international clients.;Erika potřebuje angličtinu ke komunikaci s mezinárodními klienty.",
-        "She travels a lot.;Hodně cestuje.",
-        "Erika|Hello, I'm Erika. This is Laura and Andreas.;Ahoj, já jsem Erika. Tohle je Laura a Andreas.",
-        "Jane|Hello, nice to meet you. My name's Jane and I am your English teacher.;Ahoj, těší mě. Jmenuji se Jane a jsem vaše učitelka angličtiny.",
-        "Andreas|Hello, Jane.;Ahoj, Jane.",
-        "Laura|Hello, nice to meet you.;Ahoj, těší mě."
-      ].join("\n")
-    };
-
-    const DEFAULT_EXERCISES = {
-      1: [
-        // Cvičení 15 (Oprava vět)
-        "These is my family.;Správně (✓);(✗) This is my family.;(✗) These am my family.;B;family je zde v jednotném čísle",
-        "This is the Czech Republic.;Správně (✓);(✗) These is the Czech Republic.;(✗) This are the Czech Republic.;A;věta je správně",
-        "This are my twins.;Správně (✓);(✗) This is my twins.;(✗) These are my twins.;C;twins je množné číslo",
-        "These are my friends.;Správně (✓);(✗) This are my friends.;(✗) These is my friends.;A;věta je správně",
-        "This are my husband.;Správně (✓);(✗) These are my husband.;(✗) This is my husband.;C;husband je jednotné číslo",
-        "That is her friend over there.;Správně (✓);(✗) Those is her friend over there.;(✗) That are her friend over there.;A;věta je správně",
-        "Those is not their clients.;Správně (✓);(✗) Those are not their clients.;(✗) That is not their clients.;B;clients je množné číslo",
-        "Those people are Danish.;Správně (✓);(✗) Those people is Danish.;(✗) That people are Danish.;A;věta je správně",
-        "This people are Czech.;Správně (✓);(✗) This people is Czech.;(✗) These people are Czech.;C;people je množné číslo",
-        "That client are from England.;Správně (✓);(✗) That client is from England.;(✗) Those client are from England.;B;client je jednotné číslo",
-        // Cvičení 16 (Překlad CZ → EN)
-        "To je můj přítel Andreas.;This is my friend Andreas.;These are my friend Andreas.;This are my friend Andreas.;A;jednotné číslo: This is",
-        "Laura není z České republiky, je z Dánska.;Laura is from the Czech Republic, she is not from Denmark.;Laura is not from the Czech Republic, she is from Denmark.;Laura are not from the Czech Republic, she is from Denmark.;B;zápor: is not, osoba: she is",
-        "Nejsem vaše učitelka angličtiny.;I am not your English teacher.;I is not your English teacher.;I am not you English teacher.;A;I am not + your",
-        "Tamti jsou mí přátelé.;That are my friends.;Those is my friends.;Those are my friends.;C;množné číslo (tamti): Those are",
-        "Tato cestovní kancelář není Čedok.;These travel agency is not Čedok.;This travel agency is not Čedok.;This travel agency are not Čedok.;B;jednotné číslo: This ... is not",
-        "Nejsou v České republice, jsou v Dánsku.;They are not in the Czech Republic, they are in Denmark.;They is not in the Czech Republic, they are in Denmark.;They are not at the Czech Republic, they is in Denmark.;A;they are (not) + in",
-        "To nejsou mí přátelé.;These is not my friends.;This are not my friends.;These are not my friends.;C;množné číslo: These are not",
-        "Jsou to její klienti.;They are his clients.;They are her clients.;They is her clients.;B;její = her, množné číslo: They are",
-        "Tamten muž je její přítel.;That man is her friend.;Those man is her friend.;That man are her friend.;A;jednotné číslo (tamten): That man is",
-        "Tamto nejsou mí synové.;Those is not my sons.;That are not my sons.;Those are not my sons.;C;množné číslo: Those are not"
-      ].join("\n")
-    };
 
     function loadMap(key) {
       try {
@@ -591,7 +388,10 @@
     function saveMap(key, map) { localStorage.setItem(key, JSON.stringify(map)); }
 
     function itemKey(item) {
-      return `${(item.en || "").trim().toLowerCase()}||${(item.cz || "").trim().toLowerCase()}`;
+      if (item.type === "exercise") {
+        return `ex||${(item.question || "").trim().toLowerCase()}`;
+      }
+      return `v||${(item.en || "").trim().toLowerCase()}||${(item.cz || "").trim().toLowerCase()}`;
     }
 
     function loadMistakes() {
@@ -613,13 +413,31 @@
     }
     function addOrResetMistake(item) {
       const list = loadMistakes();
-      const k = itemKey(item);
+      const normalized = item.type === "exercise"
+        ? {
+            type: "exercise",
+            question: item.question,
+            options: item.options,
+            correctIndex: item.correctIndex,
+            correctText: item.correctText,
+            note: item.note || "",
+            isFixStyle: !!item.isFixStyle,
+            streak: 0
+          }
+        : {
+            type: "vocab",
+            en: item.en,
+            sentence: item.sentence || "",
+            cz: item.cz,
+            streak: 0
+          };
+      const k = itemKey(normalized);
       const found = list.find(x => itemKey(x) === k);
       if (found) {
         found.streak = 0;
-        found.sentence = item.sentence || found.sentence || "";
+        if (normalized.type === "vocab") found.sentence = normalized.sentence || found.sentence || "";
       } else {
-        list.push({ en: item.en, sentence: item.sentence || "", cz: item.cz, streak: 0 });
+        list.push(normalized);
       }
       saveMistakes(list);
     }
@@ -665,6 +483,7 @@
       return text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(line => {
         const parts = line.split(";");
         return {
+          type: "vocab",
           en: (parts[0] || "").trim(),
           sentence: (parts[1] || "").trim(),
           cz: (parts.slice(2).join(";") || "").trim()
@@ -701,6 +520,7 @@
         const options = [(parts[1] || "").trim(), (parts[2] || "").trim(), (parts[3] || "").trim()];
         const isFixStyle = options.some(o => o.includes("✓") || o.includes("✗"));
         return {
+          type: "exercise",
           question: (parts[0] || "").trim(),
           options,
           correctIndex: ansIdx,
@@ -895,7 +715,9 @@
     }
 
     function buildQuizOptions(correctItem) {
-      let sourcePool = mode === "mistakes" ? getAllVocabularyPool().concat(loadMistakes()) : items;
+      let sourcePool = mode === "mistakes"
+        ? getAllVocabularyPool().concat(loadMistakes().filter(x => x.type !== "exercise"))
+        : items;
       const pool = shuffle(sourcePool.filter(x => x.cz !== correctItem.cz));
       const distractors = [];
       for (const p of pool) {
@@ -1022,7 +844,7 @@
         scoreEl.textContent = `Úspěšnost: ${pct} %`;
         summaryScore.textContent = `${correctCount} / ${total} (${pct} %)`;
         summaryDetail.textContent = sessionMistakes.length
-          ? `Chybně zodpovězeno: ${sessionMistakes.length}.`
+          ? `Chybně zodpovězeno: ${sessionMistakes.length} (uloženo do složky Chyby).`
           : "Bez jediné chyby!";
         sessionMistakes.forEach(m => {
           const li = document.createElement("li");
@@ -1030,7 +852,9 @@
           summaryList.appendChild(li);
         });
         retryBtn.textContent = "Zkusit znovu";
-        pmBtn.style.display = "none";
+        const totalMistakes = loadMistakes().length;
+        pmBtn.style.display = totalMistakes > 0 ? "inline-block" : "none";
+        pmBtn.textContent = `Procvičit chyby (${totalMistakes})`;
         return;
       }
 
@@ -1054,6 +878,42 @@
       const totalMistakes = loadMistakes().length;
       pmBtn.style.display = totalMistakes > 0 ? "inline-block" : "none";
       pmBtn.textContent = `Procvičit chyby (${totalMistakes})`;
+    }
+
+    function renderExerciseOptions(ex, onChoose) {
+      const letters = ["A", "B", "C"];
+      optionsEl.innerHTML = "";
+      ex.options.forEach((optText, i) => {
+        if (!ex.isFixStyle) {
+          const row = document.createElement("div");
+          row.className = "opt-row";
+
+          const btn = document.createElement("button");
+          btn.className = "opt";
+          btn.textContent = `${letters[i]}) ${optText}`;
+          btn.onclick = () => onChoose(btn, i, ex);
+
+          const pBtn = document.createElement("button");
+          pBtn.className = "opt-play";
+          pBtn.type = "button";
+          pBtn.title = "Poslechnout anglicky";
+          pBtn.textContent = "🔊";
+          pBtn.onclick = (e) => {
+            e.stopPropagation();
+            speak(optText, speechRate);
+          };
+
+          row.appendChild(btn);
+          row.appendChild(pBtn);
+          optionsEl.appendChild(row);
+        } else {
+          const btn = document.createElement("button");
+          btn.className = "opt";
+          btn.textContent = `${letters[i]}) ${optText}`;
+          btn.onclick = () => onChoose(btn, i, ex);
+          optionsEl.appendChild(btn);
+        }
+      });
     }
 
     function renderExercise() {
@@ -1097,58 +957,55 @@
       feedbackEl.textContent = "";
       quizAnswered = false;
 
-      const letters = ["A", "B", "C"];
-      optionsEl.innerHTML = "";
-      ex.options.forEach((optText, i) => {
-        if (!ex.isFixStyle) {
-          const row = document.createElement("div");
-          row.className = "opt-row";
-
-          const btn = document.createElement("button");
-          btn.className = "opt";
-          btn.textContent = `${letters[i]}) ${optText}`;
-          btn.onclick = () => checkExerciseAnswer(btn, i, ex);
-
-          const pBtn = document.createElement("button");
-          pBtn.className = "opt-play";
-          pBtn.type = "button";
-          pBtn.title = "Poslechnout anglicky";
-          pBtn.textContent = "🔊";
-          pBtn.onclick = (e) => {
-            e.stopPropagation();
-            speak(optText, speechRate);
-          };
-
-          row.appendChild(btn);
-          row.appendChild(pBtn);
-          optionsEl.appendChild(row);
-        } else {
-          const btn = document.createElement("button");
-          btn.className = "opt";
-          btn.textContent = `${letters[i]}) ${optText}`;
-          btn.onclick = () => checkExerciseAnswer(btn, i, ex);
-          optionsEl.appendChild(btn);
-        }
-      });
+      renderExerciseOptions(ex, checkExerciseAnswer);
       nextBtn.textContent = index === exItems.length - 1 ? "Vyhodnotit →" : "Další →";
     }
 
     function checkExerciseAnswer(clickedBtn, chosenIdx, ex) {
       if (quizAnswered) return;
       quizAnswered = true;
-      answeredCount++;
+      const isCorrect = chosenIdx === ex.correctIndex;
       const allBtns = optionsEl.querySelectorAll("button.opt");
       allBtns[ex.correctIndex].classList.add("ok");
 
-      if (chosenIdx === ex.correctIndex) {
+      if (mode === "mistakes") {
+        const res = recordMistakeResult(ex, isCorrect);
+        if (isCorrect) {
+          if (res.removed) {
+            streakBadge.textContent = "Série správně: 3 / 3 ✓";
+            feedbackEl.textContent = ex.note
+              ? `Skvěle! 3× správně – vyřazeno z Chyb. (${ex.note})`
+              : "Skvěle! 3× správně – vyřazeno ze složky Chyby.";
+          } else {
+            streakBadge.textContent = `Série správně: ${res.streak} / 3`;
+            feedbackEl.textContent = ex.note
+              ? `Správně (${res.streak}/3). (${ex.note})`
+              : `Správně (${res.streak}/3).`;
+          }
+        } else {
+          clickedBtn.classList.add("err");
+          streakBadge.textContent = "Série správně: 0 / 3";
+          feedbackEl.textContent = ex.note
+            ? `Špatně – reset na 0/3. Správně: ${ex.correctText} (${ex.note})`
+            : `Špatně – reset na 0/3. Správně: ${ex.correctText}`;
+        }
+        scoreEl.textContent = `Zbývá ve složce: ${loadMistakes().length}`;
+        return;
+      }
+
+      answeredCount++;
+      if (isCorrect) {
         correctCount++;
         feedbackEl.textContent = ex.note ? `Správně! (${ex.note})` : "Správně!";
       } else {
         clickedBtn.classList.add("err");
         feedbackEl.textContent = ex.note
-          ? `Špatně. Správně je: ${ex.correctText} (${ex.note})`
-          : `Špatně. Správně je: ${ex.correctText}`;
-        sessionMistakes.push(ex);
+          ? `Špatně. Správně je: ${ex.correctText} (${ex.note}) – přidáno do Chyb`
+          : `Špatně. Správně je: ${ex.correctText} (přidáno do složky Chyby)`;
+        if (!sessionMistakes.some(x => itemKey(x) === itemKey(ex))) {
+          sessionMistakes.push(ex);
+        }
+        addOrResetMistake(ex);
       }
       scoreEl.textContent = `Skóre: ${correctCount} / ${answeredCount}`;
     }
@@ -1187,7 +1044,7 @@
         cardNav.style.display = "none";
         if (mode === "mistakes") {
           emptyTitle.textContent = "Složka Chyby je prázdná 🎉";
-          emptyHint.innerHTML = "Všechna chybná slovíčka už máš opravená 3× za sebou, nebo jsi ještě žádnou chybu neudělal.";
+          emptyHint.innerHTML = "Všechny chyby už máš opravené 3× za sebou, nebo jsi ještě žádnou chybu neudělal.";
         } else {
           emptyTitle.textContent = currentUnit === "all"
             ? `Skupina ${currentGroup * 6 + 1}–${currentGroup * 6 + 6} je prázdná`
@@ -1212,6 +1069,21 @@
         streakBadge.style.display = "none";
         counterEl.textContent = `${index + 1} / ${items.length}`;
         scoreEl.textContent = mode === "quiz" && answeredCount > 0 ? `Skóre: ${correctCount} / ${answeredCount}` : "";
+      }
+
+      if (mode === "mistakes" && item.type === "exercise") {
+        wordEl.classList.add("exercise-text");
+        wordEl.textContent = item.question;
+        playWordBtn.style.display = item.isFixStyle ? "inline-block" : "none";
+        sentenceBox.style.display = "none";
+        cardsArea.style.display = "none";
+        quizArea.style.display = "block";
+        feedbackEl.textContent = "";
+        quizAnswered = false;
+        prevBtn.disabled = true;
+        renderExerciseOptions(item, checkExerciseAnswer);
+        nextBtn.textContent = index === items.length - 1 ? "Další kolo →" : "Další →";
+        return;
       }
 
       wordEl.textContent = item.en;
@@ -1316,6 +1188,8 @@
     document.getElementById("playWord").onclick = () => {
       if (mode === "exercise") {
         if (exItems.length && exItems[index].isFixStyle) speak(exItems[index].question, speechRate);
+      } else if (mode === "mistakes" && items.length && items[index].type === "exercise") {
+        if (items[index].isFixStyle) speak(items[index].question, speechRate);
       } else if (items.length) {
         speak(items[index].en, speechRate);
       }
@@ -1344,7 +1218,7 @@
     };
 
     clearMistakesBtn.onclick = () => {
-      if (confirm("Opravdu vymazat všechna slovíčka ze složky Chyby?")) {
+      if (confirm("Opravdu vymazat všechny položky ze složky Chyby?")) {
         saveMistakes([]);
         items = [];
         render();
