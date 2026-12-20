@@ -115,6 +115,7 @@
       gap: 12px;
     }
     .word { font-size: 1.9rem; font-weight: 700; word-break: break-word; }
+    .word.exercise-text { font-size: 1.35rem; font-weight: 600; line-height: 1.35; }
     .sentence-box {
       margin-top: 16px;
       padding-top: 14px;
@@ -140,6 +141,20 @@
     .cz-text { font-size: 1.12rem; font-weight: 600; }
     .hidden-cz { visibility: hidden; }
     .quiz-options { margin-top: 16px; display: grid; gap: 10px; }
+    .opt-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .opt-row .opt { flex: 1; }
+    .opt-play {
+      min-width: 48px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
     .opt { text-align: left; padding: 13px 15px; font-size: 1.02rem; background: var(--panel); }
     .opt.ok { background: rgba(46, 204, 113, 0.2); border-color: var(--ok); }
     .opt.err { background: rgba(231, 76, 60, 0.2); border-color: var(--err); }
@@ -215,8 +230,9 @@
     .small { font-size: 0.84rem; color: var(--muted); margin-top: 6px; }
     hr.sep { border: 0; border-top: 1px solid var(--border); margin: 14px 0; }
     @media (max-width: 480px) {
-      button { padding: 8px 6px; font-size: 0.84rem; }
-      .word { font-size: 1.65rem; }
+      button { padding: 8px 6px; font-size: 0.82rem; }
+      .word { font-size: 1.6rem; }
+      .word.exercise-text { font-size: 1.2rem; }
     }
   </style>
 </head>
@@ -229,6 +245,7 @@
         <button id="modeQuiz">Test A/B/C</button>
         <button id="modeMistakes" class="mistakes-btn">Chyby (0)</button>
         <button id="modeRead">Čtení</button>
+        <button id="modeExercise">Cvičení</button>
         <button id="toggleCsv">CSV</button>
       </div>
     </header>
@@ -268,7 +285,7 @@
         <div id="streakBadge" class="badge" style="display:none;"></div>
         <div class="word-row">
           <div class="word" id="wordEl"></div>
-          <button id="playWord" aria-label="Přehrát slovíčko">🔊 Slovo</button>
+          <button id="playWord" aria-label="Přehrát">🔊 Přehrát</button>
         </div>
 
         <div class="sentence-box" id="sentenceBox">
@@ -328,12 +345,24 @@
         <button id="resetRead">Vrátit výchozí čtení</button>
         <button id="clearRead">Vymazat čtení</button>
       </div>
+
+      <hr class="sep" />
+
+      <strong>3) Cvičení / gramatika pro stejnou lekci</strong>
+      <div class="small">Formát řádku: <code>věta;možnost A;možnost B;možnost C;správná(A/B/C);vysvětlení</code>.</div>
+      <textarea id="exText" placeholder="These is my family.;Správně (✓);(✗) This is my family.;(✗) These am my family.;B;family je jednotné číslo"></textarea>
+      <div class="row" style="margin-top:8px; margin-bottom:0;">
+        <button id="saveEx">Uložit cvičení</button>
+        <button id="resetEx">Vrátit výchozí cvičení</button>
+        <button id="clearEx">Vymazat cvičení</button>
+      </div>
     </div>
   </div>
 
   <script>
     const STORAGE_KEY = "kniha_slovicka_units_v2";
     const READ_STORAGE_KEY = "kniha_cteni_units_v1";
+    const EX_STORAGE_KEY = "kniha_cviceni_units_v1";
     const MISTAKES_KEY = "kniha_chyby_v1";
 
     const DEFAULT_UNITS = {
@@ -524,6 +553,33 @@
       ].join("\n")
     };
 
+    const DEFAULT_EXERCISES = {
+      1: [
+        // Cvičení 15 (Oprava vět)
+        "These is my family.;Správně (✓);(✗) This is my family.;(✗) These am my family.;B;family je zde v jednotném čísle",
+        "This is the Czech Republic.;Správně (✓);(✗) These is the Czech Republic.;(✗) This are the Czech Republic.;A;věta je správně",
+        "This are my twins.;Správně (✓);(✗) This is my twins.;(✗) These are my twins.;C;twins je množné číslo",
+        "These are my friends.;Správně (✓);(✗) This are my friends.;(✗) These is my friends.;A;věta je správně",
+        "This are my husband.;Správně (✓);(✗) These are my husband.;(✗) This is my husband.;C;husband je jednotné číslo",
+        "That is her friend over there.;Správně (✓);(✗) Those is her friend over there.;(✗) That are her friend over there.;A;věta je správně",
+        "Those is not their clients.;Správně (✓);(✗) Those are not their clients.;(✗) That is not their clients.;B;clients je množné číslo",
+        "Those people are Danish.;Správně (✓);(✗) Those people is Danish.;(✗) That people are Danish.;A;věta je správně",
+        "This people are Czech.;Správně (✓);(✗) This people is Czech.;(✗) These people are Czech.;C;people je množné číslo",
+        "That client are from England.;Správně (✓);(✗) That client is from England.;(✗) Those client are from England.;B;client je jednotné číslo",
+        // Cvičení 16 (Překlad CZ → EN)
+        "To je můj přítel Andreas.;This is my friend Andreas.;These are my friend Andreas.;This are my friend Andreas.;A;jednotné číslo: This is",
+        "Laura není z České republiky, je z Dánska.;Laura is from the Czech Republic, she is not from Denmark.;Laura is not from the Czech Republic, she is from Denmark.;Laura are not from the Czech Republic, she is from Denmark.;B;zápor: is not, osoba: she is",
+        "Nejsem vaše učitelka angličtiny.;I am not your English teacher.;I is not your English teacher.;I am not you English teacher.;A;I am not + your",
+        "Tamti jsou mí přátelé.;That are my friends.;Those is my friends.;Those are my friends.;C;množné číslo (tamti): Those are",
+        "Tato cestovní kancelář není Čedok.;These travel agency is not Čedok.;This travel agency is not Čedok.;This travel agency are not Čedok.;B;jednotné číslo: This ... is not",
+        "Nejsou v České republice, jsou v Dánsku.;They are not in the Czech Republic, they are in Denmark.;They is not in the Czech Republic, they are in Denmark.;They are not at the Czech Republic, they is in Denmark.;A;they are (not) + in",
+        "To nejsou mí přátelé.;These is not my friends.;This are not my friends.;These are not my friends.;C;množné číslo: These are not",
+        "Jsou to její klienti.;They are his clients.;They are her clients.;They is her clients.;B;její = her, množné číslo: They are",
+        "Tamten muž je její přítel.;That man is her friend.;Those man is her friend.;That man are her friend.;A;jednotné číslo (tamten): That man is",
+        "Tamto nejsou mí synové.;Those is not my sons.;That are not my sons.;Those are not my sons.;C;množné číslo: Those are not"
+      ].join("\n")
+    };
+
     function loadMap(key) {
       try {
         const raw = localStorage.getItem(key);
@@ -599,6 +655,11 @@
       if (Object.prototype.hasOwnProperty.call(saved, String(unitNum))) return saved[String(unitNum)];
       return DEFAULT_READINGS[unitNum] || "";
     }
+    function getExRaw(unitNum) {
+      const saved = loadMap(EX_STORAGE_KEY);
+      if (Object.prototype.hasOwnProperty.call(saved, String(unitNum))) return saved[String(unitNum)];
+      return DEFAULT_EXERCISES[unitNum] || "";
+    }
 
     function parseCsv(text) {
       return text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(line => {
@@ -632,6 +693,24 @@
       }).filter(x => x.en);
     }
 
+    function parseExercises(text) {
+      return text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(line => {
+        const parts = line.split(";");
+        const ans = (parts[4] || "A").trim().toUpperCase();
+        const ansIdx = ans === "B" ? 1 : ans === "C" ? 2 : 0;
+        const options = [(parts[1] || "").trim(), (parts[2] || "").trim(), (parts[3] || "").trim()];
+        const isFixStyle = options.some(o => o.includes("✓") || o.includes("✗"));
+        return {
+          question: (parts[0] || "").trim(),
+          options,
+          correctIndex: ansIdx,
+          correctText: options[ansIdx] || "",
+          note: (parts.slice(5).join(";") || "").trim(),
+          isFixStyle
+        };
+      }).filter(x => x.question && x.options[0] && x.options[1] && x.options[2]);
+    }
+
     function shuffle(arr) {
       const copy = arr.slice();
       for (let i = copy.length - 1; i > 0; i--) {
@@ -645,13 +724,15 @@
     let currentUnit = 1;
     let items = [];
     let readLines = [];
+    let exItems = [];
     let index = 0;
-    let mode = "cards"; // "cards" | "quiz" | "mistakes" | "read"
+    let mode = "cards"; // "cards" | "quiz" | "mistakes" | "read" | "exercise"
     let hideAllCz = false;
     let revealedOnce = false;
     let quizAnswered = false;
     let quizFinished = false;
     let cardsFinished = false;
+    let exFinished = false;
     let correctCount = 0;
     let answeredCount = 0;
     let sessionMistakes = [];
@@ -663,6 +744,7 @@
     const groupBar = document.getElementById("groupBar");
     const unitBar = document.getElementById("unitBar");
     const wordEl = document.getElementById("wordEl");
+    const playWordBtn = document.getElementById("playWord");
     const sentenceEl = document.getElementById("sentenceEl");
     const sentenceBox = document.getElementById("sentenceBox");
     const streakBadge = document.getElementById("streakBadge");
@@ -693,6 +775,7 @@
     const csvUnitSelect = document.getElementById("csvUnitSelect");
     const csvText = document.getElementById("csvText");
     const readText = document.getElementById("readText");
+    const exText = document.getElementById("exText");
 
     for (let u = 1; u <= 36; u++) {
       const opt = document.createElement("option");
@@ -724,6 +807,7 @@
       quizAnswered = false;
       quizFinished = false;
       cardsFinished = false;
+      exFinished = false;
       correctCount = 0;
       answeredCount = 0;
       sessionMistakes = [];
@@ -736,12 +820,17 @@
       } else if (currentUnit === "all") {
         const start = currentGroup * 6 + 1;
         items = [];
-        for (let u = start; u < start + 6; u++) items = items.concat(parseCsv(getUnitRaw(u)));
         readLines = [];
-        for (let u = start; u < start + 6; u++) readLines = readLines.concat(parseReading(getReadRaw(u)));
+        exItems = [];
+        for (let u = start; u < start + 6; u++) {
+          items = items.concat(parseCsv(getUnitRaw(u)));
+          readLines = readLines.concat(parseReading(getReadRaw(u)));
+          exItems = exItems.concat(parseExercises(getExRaw(u)));
+        }
       } else {
         items = parseCsv(getUnitRaw(currentUnit));
         readLines = parseReading(getReadRaw(currentUnit));
+        exItems = parseExercises(getExRaw(currentUnit));
       }
       resetQuizSession();
       roundNumber = 1;
@@ -776,7 +865,11 @@
       const start = currentGroup * 6 + 1;
       let groupTotal = 0;
       for (let u = start; u < start + 6; u++) {
-        const count = mode === "read" ? parseReading(getReadRaw(u)).length : parseCsv(getUnitRaw(u)).length;
+        const count = mode === "read"
+          ? parseReading(getReadRaw(u)).length
+          : mode === "exercise"
+            ? parseExercises(getExRaw(u)).length
+            : parseCsv(getUnitRaw(u)).length;
         groupTotal += count;
         const btn = document.createElement("button");
         btn.textContent = `U${u}`;
@@ -905,12 +998,12 @@
       cardNav.style.display = "none";
       summaryArea.style.display = "block";
 
-      const total = items.length;
       const retryBtn = document.getElementById("retryQuizBtn");
       const pmBtn = document.getElementById("practiceMistakesBtn");
       summaryList.innerHTML = "";
 
       if (mode === "cards") {
+        const total = items.length;
         summaryTitle.textContent = "Kartičky dokončeny";
         counterEl.textContent = `Hotovo: ${total} / ${total}`;
         scoreEl.textContent = "Dokončeno";
@@ -921,6 +1014,27 @@
         return;
       }
 
+      if (mode === "exercise") {
+        const total = exItems.length;
+        const pct = total ? Math.round((correctCount / total) * 100) : 0;
+        summaryTitle.textContent = "Cvičení dokončeno";
+        counterEl.textContent = `Hotovo: ${total} / ${total}`;
+        scoreEl.textContent = `Úspěšnost: ${pct} %`;
+        summaryScore.textContent = `${correctCount} / ${total} (${pct} %)`;
+        summaryDetail.textContent = sessionMistakes.length
+          ? `Chybně zodpovězeno: ${sessionMistakes.length}.`
+          : "Bez jediné chyby!";
+        sessionMistakes.forEach(m => {
+          const li = document.createElement("li");
+          li.innerHTML = `<b>${m.question}</b> → ${m.correctText}`;
+          summaryList.appendChild(li);
+        });
+        retryBtn.textContent = "Zkusit znovu";
+        pmBtn.style.display = "none";
+        return;
+      }
+
+      const total = items.length;
       summaryTitle.textContent = "Test dokončen";
       const pct = total ? Math.round((correctCount / total) * 100) : 0;
       counterEl.textContent = `Hotovo: ${total} / ${total}`;
@@ -942,6 +1056,103 @@
       pmBtn.textContent = `Procvičit chyby (${totalMistakes})`;
     }
 
+    function renderExercise() {
+      wordEl.classList.add("exercise-text");
+      sentenceBox.style.display = "none";
+      streakBadge.style.display = "none";
+      cardsArea.style.display = "none";
+      readingArea.style.display = "none";
+      prevBtn.disabled = index === 0;
+
+      if (!exItems.length) {
+        counterEl.textContent = "0 / 0";
+        scoreEl.textContent = "";
+        emptyState.style.display = "block";
+        cardContent.style.display = "none";
+        cardNav.style.display = "none";
+        summaryArea.style.display = "none";
+        emptyTitle.textContent = currentUnit === "all"
+          ? `Skupina ${currentGroup * 6 + 1}–${currentGroup * 6 + 6} nemá žádné cvičení`
+          : `Unit ${currentUnit} zatím nemá cvičení`;
+        emptyHint.innerHTML = "Otevři tlačítko <b>CSV</b> nahoře a vlož otázky v části <b>3) Cvičení / gramatika</b>.";
+        return;
+      }
+
+      if (exFinished) {
+        renderSummary();
+        return;
+      }
+
+      emptyState.style.display = "none";
+      summaryArea.style.display = "none";
+      cardContent.style.display = "block";
+      cardNav.style.display = "flex";
+
+      const ex = exItems[index];
+      counterEl.textContent = `Cvičení ${index + 1} / ${exItems.length}`;
+      scoreEl.textContent = answeredCount > 0 ? `Skóre: ${correctCount} / ${answeredCount}` : "";
+      wordEl.textContent = `${index + 1}. ${ex.question}`;
+      playWordBtn.style.display = ex.isFixStyle ? "inline-block" : "none";
+      quizArea.style.display = "block";
+      feedbackEl.textContent = "";
+      quizAnswered = false;
+
+      const letters = ["A", "B", "C"];
+      optionsEl.innerHTML = "";
+      ex.options.forEach((optText, i) => {
+        if (!ex.isFixStyle) {
+          const row = document.createElement("div");
+          row.className = "opt-row";
+
+          const btn = document.createElement("button");
+          btn.className = "opt";
+          btn.textContent = `${letters[i]}) ${optText}`;
+          btn.onclick = () => checkExerciseAnswer(btn, i, ex);
+
+          const pBtn = document.createElement("button");
+          pBtn.className = "opt-play";
+          pBtn.type = "button";
+          pBtn.title = "Poslechnout anglicky";
+          pBtn.textContent = "🔊";
+          pBtn.onclick = (e) => {
+            e.stopPropagation();
+            speak(optText, speechRate);
+          };
+
+          row.appendChild(btn);
+          row.appendChild(pBtn);
+          optionsEl.appendChild(row);
+        } else {
+          const btn = document.createElement("button");
+          btn.className = "opt";
+          btn.textContent = `${letters[i]}) ${optText}`;
+          btn.onclick = () => checkExerciseAnswer(btn, i, ex);
+          optionsEl.appendChild(btn);
+        }
+      });
+      nextBtn.textContent = index === exItems.length - 1 ? "Vyhodnotit →" : "Další →";
+    }
+
+    function checkExerciseAnswer(clickedBtn, chosenIdx, ex) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      answeredCount++;
+      const allBtns = optionsEl.querySelectorAll("button.opt");
+      allBtns[ex.correctIndex].classList.add("ok");
+
+      if (chosenIdx === ex.correctIndex) {
+        correctCount++;
+        feedbackEl.textContent = ex.note ? `Správně! (${ex.note})` : "Správně!";
+      } else {
+        clickedBtn.classList.add("err");
+        feedbackEl.textContent = ex.note
+          ? `Špatně. Správně je: ${ex.correctText} (${ex.note})`
+          : `Špatně. Správně je: ${ex.correctText}`;
+        sessionMistakes.push(ex);
+      }
+      scoreEl.textContent = `Skóre: ${correctCount} / ${answeredCount}`;
+    }
+
     function render() {
       updateMistakesBadge();
       clearMistakesBtn.style.display = mode === "mistakes" && loadMistakes().length > 0 ? "inline-block" : "none";
@@ -950,6 +1161,14 @@
         renderReading();
         return;
       }
+
+      if (mode === "exercise") {
+        renderExercise();
+        return;
+      }
+
+      playWordBtn.style.display = "inline-block";
+      wordEl.classList.remove("exercise-text");
 
       if ((mode === "quiz" && quizFinished) || (mode === "cards" && cardsFinished)) {
         renderSummary();
@@ -1090,10 +1309,17 @@
       document.getElementById("modeQuiz").classList.toggle("active", mode === "quiz");
       document.getElementById("modeMistakes").classList.toggle("active", mode === "mistakes");
       document.getElementById("modeRead").classList.toggle("active", mode === "read");
+      document.getElementById("modeExercise").classList.toggle("active", mode === "exercise");
       loadActiveItems();
     }
 
-    document.getElementById("playWord").onclick = () => items.length && speak(items[index].en, speechRate);
+    document.getElementById("playWord").onclick = () => {
+      if (mode === "exercise") {
+        if (exItems.length && exItems[index].isFixStyle) speak(exItems[index].question, speechRate);
+      } else if (items.length) {
+        speak(items[index].en, speechRate);
+      }
+    };
     document.getElementById("playSentence").onclick = () => items.length && speak(items[index].sentence, speechRate);
     revealBtn.onclick = () => { revealedOnce = !revealedOnce; render(); };
 
@@ -1105,8 +1331,14 @@
     };
 
     document.getElementById("shuffleBtn").onclick = () => {
-      if (mode === "read" || items.length < 2) return;
-      items = shuffle(items);
+      if (mode === "read") return;
+      if (mode === "exercise") {
+        if (exItems.length < 2) return;
+        exItems = shuffle(exItems);
+      } else {
+        if (items.length < 2) return;
+        items = shuffle(items);
+      }
       resetQuizSession();
       render();
     };
@@ -1129,6 +1361,7 @@
     document.getElementById("modeQuiz").onclick = () => setMode("quiz");
     document.getElementById("modeMistakes").onclick = () => setMode("mistakes");
     document.getElementById("modeRead").onclick = () => setMode("read");
+    document.getElementById("modeExercise").onclick = () => setMode("exercise");
 
     document.getElementById("playAllRead").onclick = () => {
       if (!readLines.length) return;
@@ -1148,13 +1381,36 @@
     });
 
     prevBtn.onclick = () => {
-      if (!items.length || mode === "mistakes") return;
+      if (mode === "mistakes") return;
+      if (mode === "exercise") {
+        if (!exItems.length || index === 0) return;
+        index--;
+        render();
+        return;
+      }
+      if (!items.length) return;
       index = (index - 1 + items.length) % items.length;
       revealedOnce = false;
       render();
     };
 
     nextBtn.onclick = () => {
+      if (mode === "exercise") {
+        if (!exItems.length) return;
+        if (!quizAnswered) {
+          feedbackEl.textContent = "Nejprve vyber odpověď A, B nebo C.";
+          return;
+        }
+        if (index === exItems.length - 1) {
+          exFinished = true;
+          render();
+          return;
+        }
+        index++;
+        render();
+        return;
+      }
+
       if (!items.length) return;
       if (mode === "quiz") {
         if (!quizAnswered) {
@@ -1203,6 +1459,7 @@
       const u = Number(csvUnitSelect.value);
       csvText.value = getUnitRaw(u);
       readText.value = getReadRaw(u);
+      exText.value = getExRaw(u);
     }
 
     document.getElementById("toggleCsv").onclick = () => {
@@ -1292,8 +1549,46 @@
       const u = Number(csvUnitSelect.value);
       const saved = loadMap(READ_STORAGE_KEY);
       saved[String(u)] = "";
-      saveMap(STORAGE_KEY, saved);
+      saveMap(READ_STORAGE_KEY, saved);
       readText.value = "";
+      currentGroup = Math.floor((u - 1) / 6);
+      currentUnit = u;
+      loadActiveItems();
+    };
+
+    document.getElementById("saveEx").onclick = () => {
+      const u = Number(csvUnitSelect.value);
+      const raw = exText.value.trim();
+      if (!parseExercises(raw).length) {
+        alert("Nepodařilo se načíst žádné řádky cvičení.");
+        return;
+      }
+      const saved = loadMap(EX_STORAGE_KEY);
+      saved[String(u)] = raw;
+      saveMap(EX_STORAGE_KEY, saved);
+      currentGroup = Math.floor((u - 1) / 6);
+      currentUnit = u;
+      csvPanel.classList.remove("open");
+      setMode("exercise");
+    };
+
+    document.getElementById("resetEx").onclick = () => {
+      const u = Number(csvUnitSelect.value);
+      const saved = loadMap(EX_STORAGE_KEY);
+      delete saved[String(u)];
+      saveMap(EX_STORAGE_KEY, saved);
+      syncCsvTextareas();
+      currentGroup = Math.floor((u - 1) / 6);
+      currentUnit = u;
+      loadActiveItems();
+    };
+
+    document.getElementById("clearEx").onclick = () => {
+      const u = Number(csvUnitSelect.value);
+      const saved = loadMap(EX_STORAGE_KEY);
+      saved[String(u)] = "";
+      saveMap(EX_STORAGE_KEY, saved);
+      exText.value = "";
       currentGroup = Math.floor((u - 1) / 6);
       currentUnit = u;
       loadActiveItems();
