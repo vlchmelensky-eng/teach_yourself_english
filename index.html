@@ -480,6 +480,8 @@
     }
 
     function parseCsv(text) {
+      if (Array.isArray(text)) text = text.join("\n");
+      if (typeof text !== "string") return [];
       return text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(line => {
         const parts = line.split(";");
         return {
@@ -498,6 +500,8 @@
     }
 
     function parseReading(text) {
+      if (Array.isArray(text)) text = text.join("\n");
+      if (typeof text !== "string") return []; 
       return text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(line => {
         const [left, ...rest] = line.split(";");
         const cz = rest.join(";").trim();
@@ -513,6 +517,8 @@
     }
 
     function parseExercises(text) {
+      if (Array.isArray(text)) text = text.join("\n");
+      if (typeof text !== "string") return [];  
       return text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(line => {
         const parts = line.split(";");
         const ans = (parts[4] || "A").trim().toUpperCase();
