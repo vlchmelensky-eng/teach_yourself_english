@@ -16,6 +16,7 @@
       --accent: #4ea8de;
       --ok: #2ecc71;
       --err: #e74c3c;
+      --warn: #f39c12;
       --border: #323944;
     }
     * { box-sizing: border-box; }
@@ -69,8 +70,14 @@
       border-color: var(--accent);
       font-weight: 600;
     }
+    button.mistakes-btn.active {
+      background: var(--err);
+      border-color: var(--err);
+      color: #fff;
+    }
     button.empty { color: var(--muted); opacity: 0.55; }
     button.empty.active { opacity: 1; color: #0b1117; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
     .meta {
       display: flex;
       justify-content: space-between;
@@ -78,6 +85,16 @@
       color: var(--muted);
       font-size: 0.88rem;
       margin: 8px 0 10px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.8rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(243, 156, 18, 0.18);
+      color: var(--warn);
+      border: 1px solid rgba(243, 156, 18, 0.45);
+      margin-bottom: 10px;
     }
     .card {
       background: var(--card);
@@ -126,6 +143,26 @@
     .opt { text-align: left; padding: 13px 15px; font-size: 1.02rem; background: var(--panel); }
     .opt.ok { background: rgba(46, 204, 113, 0.2); border-color: var(--ok); }
     .opt.err { background: rgba(231, 76, 60, 0.2); border-color: var(--err); }
+    .summary-score {
+      font-size: 2rem;
+      font-weight: 700;
+      margin: 6px 0;
+    }
+    .summary-list {
+      margin: 14px 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 6px;
+    }
+    .summary-list li {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.94rem;
+    }
+    .summary-list li b { color: var(--err); }
     .nav { margin-top: 14px; display: flex; justify-content: space-between; gap: 10px; }
     .reading-controls {
       display: flex;
@@ -154,11 +191,7 @@
     }
     .reading-en { font-size: 1.05rem; line-height: 1.4; }
     .speaker { color: var(--accent); font-weight: 700; margin-right: 4px; }
-    .reading-cz {
-      margin-top: 6px;
-      font-size: 0.94rem;
-      color: var(--muted);
-    }
+    .reading-cz { margin-top: 6px; font-size: 0.94rem; color: var(--muted); }
     .csv-panel {
       margin-top: 16px;
       background: var(--panel);
@@ -194,6 +227,7 @@
       <div class="row" style="margin:0;">
         <button id="modeCards" class="active">Kartičky</button>
         <button id="modeQuiz">Test A/B/C</button>
+        <button id="modeMistakes" class="mistakes-btn">Chyby (0)</button>
         <button id="modeRead">Čtení</button>
         <button id="toggleCsv">CSV</button>
       </div>
@@ -202,9 +236,10 @@
     <div class="group-bar" id="groupBar"></div>
     <div class="unit-bar" id="unitBar"></div>
 
-    <div class="row">
+    <div class="row" id="utilityRow">
       <button id="toggleHideAll">Skrýt češtinu: VYP</button>
       <button id="shuffleBtn">Zamíchat</button>
+      <button id="clearMistakesBtn" style="display:none;">Vyprázdnit chyby</button>
     </div>
 
     <div class="meta">
@@ -218,7 +253,19 @@
         <span id="emptyHint">Otevři tlačítko <b>CSV</b> nahoře, vyber tuto lekci a vlož nebo nahraj data.</span>
       </div>
 
+      <div id="summaryArea" style="display:none;">
+        <div id="summaryTitle" class="small" style="margin-top:0;">Test dokončen</div>
+        <div class="summary-score" id="summaryScore">0 / 0 (0 %)</div>
+        <div id="summaryDetail" class="small"></div>
+        <ul class="summary-list" id="summaryList"></ul>
+        <div class="row" style="margin-top:14px; margin-bottom:0;">
+          <button id="retryQuizBtn" class="active">Zkusit znovu</button>
+          <button id="practiceMistakesBtn">Procvičit chyby</button>
+        </div>
+      </div>
+
       <div id="cardContent">
+        <div id="streakBadge" class="badge" style="display:none;"></div>
         <div class="word-row">
           <div class="word" id="wordEl"></div>
           <button id="playWord" aria-label="Přehrát slovíčko">🔊 Slovo</button>
@@ -287,6 +334,7 @@
   <script>
     const STORAGE_KEY = "kniha_slovicka_units_v2";
     const READ_STORAGE_KEY = "kniha_cteni_units_v1";
+    const MISTAKES_KEY = "kniha_chyby_v1";
 
     const DEFAULT_UNITS = {
       1: [
@@ -486,6 +534,61 @@
     }
     function saveMap(key, map) { localStorage.setItem(key, JSON.stringify(map)); }
 
+    function itemKey(item) {
+      return `${(item.en || "").trim().toLowerCase()}||${(item.cz || "").trim().toLowerCase()}`;
+    }
+
+    function loadMistakes() {
+      try {
+        const raw = localStorage.getItem(MISTAKES_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+    function saveMistakes(list) {
+      localStorage.setItem(MISTAKES_KEY, JSON.stringify(list));
+      updateMistakesBadge();
+    }
+    function updateMistakesBadge() {
+      const btn = document.getElementById("modeMistakes");
+      btn.textContent = `Chyby (${loadMistakes().length})`;
+    }
+    function addOrResetMistake(item) {
+      const list = loadMistakes();
+      const k = itemKey(item);
+      const found = list.find(x => itemKey(x) === k);
+      if (found) {
+        found.streak = 0;
+        found.sentence = item.sentence || found.sentence || "";
+      } else {
+        list.push({ en: item.en, sentence: item.sentence || "", cz: item.cz, streak: 0 });
+      }
+      saveMistakes(list);
+    }
+    function recordMistakeResult(item, isCorrect) {
+      let list = loadMistakes();
+      const k = itemKey(item);
+      const idx = list.findIndex(x => itemKey(x) === k);
+      if (idx === -1) return { removed: false, streak: 0 };
+      if (isCorrect) {
+        list[idx].streak = (list[idx].streak || 0) + 1;
+        const streak = list[idx].streak;
+        if (streak >= 3) {
+          list.splice(idx, 1);
+          saveMistakes(list);
+          return { removed: true, streak: 3 };
+        }
+        saveMistakes(list);
+        return { removed: false, streak };
+      } else {
+        list[idx].streak = 0;
+        saveMistakes(list);
+        return { removed: false, streak: 0 };
+      }
+    }
+
     function getUnitRaw(unitNum) {
       const saved = loadMap(STORAGE_KEY);
       if (Object.prototype.hasOwnProperty.call(saved, String(unitNum))) return saved[String(unitNum)];
@@ -506,6 +609,12 @@
           cz: (parts.slice(2).join(";") || "").trim()
         };
       }).filter(x => x.en && x.cz);
+    }
+
+    function getAllVocabularyPool() {
+      let all = [];
+      for (let u = 1; u <= 36; u++) all = all.concat(parseCsv(getUnitRaw(u)));
+      return all;
     }
 
     function parseReading(text) {
@@ -537,12 +646,16 @@
     let items = [];
     let readLines = [];
     let index = 0;
-    let mode = "cards";
+    let mode = "cards"; // "cards" | "quiz" | "mistakes" | "read"
     let hideAllCz = false;
     let revealedOnce = false;
     let quizAnswered = false;
+    let quizFinished = false;
+    let cardsFinished = false;
     let correctCount = 0;
     let answeredCount = 0;
+    let sessionMistakes = [];
+    let roundNumber = 1;
     let speechRate = 1.0;
     let readingSequenceActive = false;
     let readingTimer = null;
@@ -552,21 +665,30 @@
     const wordEl = document.getElementById("wordEl");
     const sentenceEl = document.getElementById("sentenceEl");
     const sentenceBox = document.getElementById("sentenceBox");
+    const streakBadge = document.getElementById("streakBadge");
     const czEl = document.getElementById("czEl");
     const revealBtn = document.getElementById("revealBtn");
     const counterEl = document.getElementById("counter");
     const scoreEl = document.getElementById("score");
     const cardsArea = document.getElementById("cardsArea");
     const quizArea = document.getElementById("quizArea");
+    const summaryArea = document.getElementById("summaryArea");
+    const summaryTitle = document.getElementById("summaryTitle");
+    const summaryScore = document.getElementById("summaryScore");
+    const summaryDetail = document.getElementById("summaryDetail");
+    const summaryList = document.getElementById("summaryList");
     const readingArea = document.getElementById("readingArea");
     const readingList = document.getElementById("readingList");
     const cardNav = document.getElementById("cardNav");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
     const optionsEl = document.getElementById("optionsEl");
     const feedbackEl = document.getElementById("feedbackEl");
     const emptyState = document.getElementById("emptyState");
     const emptyTitle = document.getElementById("emptyTitle");
     const emptyHint = document.getElementById("emptyHint");
     const cardContent = document.getElementById("cardContent");
+    const clearMistakesBtn = document.getElementById("clearMistakesBtn");
     const csvPanel = document.getElementById("csvPanel");
     const csvUnitSelect = document.getElementById("csvUnitSelect");
     const csvText = document.getElementById("csvText");
@@ -596,9 +718,22 @@
       window.speechSynthesis.speak(u);
     }
 
+    function resetQuizSession() {
+      index = 0;
+      revealedOnce = false;
+      quizAnswered = false;
+      quizFinished = false;
+      cardsFinished = false;
+      correctCount = 0;
+      answeredCount = 0;
+      sessionMistakes = [];
+    }
+
     function loadActiveItems() {
       stopReading();
-      if (currentUnit === "all") {
+      if (mode === "mistakes") {
+        items = loadMistakes();
+      } else if (currentUnit === "all") {
         const start = currentGroup * 6 + 1;
         items = [];
         for (let u = start; u < start + 6; u++) items = items.concat(parseCsv(getUnitRaw(u)));
@@ -608,15 +743,21 @@
         items = parseCsv(getUnitRaw(currentUnit));
         readLines = parseReading(getReadRaw(currentUnit));
       }
-      index = 0;
-      revealedOnce = false;
-      correctCount = 0;
-      answeredCount = 0;
+      resetQuizSession();
+      roundNumber = 1;
+      updateMistakesBadge();
       renderNavBars();
       render();
     }
 
     function renderNavBars() {
+      const showUnits = mode !== "mistakes";
+      groupBar.style.display = showUnits ? "grid" : "none";
+      unitBar.style.display = showUnits ? "grid" : "none";
+      clearMistakesBtn.style.display = mode === "mistakes" && loadMistakes().length > 0 ? "inline-block" : "none";
+
+      if (!showUnits) return;
+
       groupBar.innerHTML = "";
       for (let g = 0; g < 6; g++) {
         const start = g * 6 + 1;
@@ -661,7 +802,8 @@
     }
 
     function buildQuizOptions(correctItem) {
-      const pool = shuffle(items.filter(x => x.cz !== correctItem.cz));
+      let sourcePool = mode === "mistakes" ? getAllVocabularyPool().concat(loadMistakes()) : items;
+      const pool = shuffle(sourcePool.filter(x => x.cz !== correctItem.cz));
       const distractors = [];
       for (const p of pool) {
         if (!distractors.includes(p.cz)) distractors.push(p.cz);
@@ -672,6 +814,7 @@
 
     function renderReading() {
       cardContent.style.display = "none";
+      summaryArea.style.display = "none";
       cardNav.style.display = "none";
       if (!readLines.length) {
         readingArea.style.display = "none";
@@ -755,12 +898,65 @@
       });
     }
 
+    function renderSummary() {
+      cardContent.style.display = "none";
+      readingArea.style.display = "none";
+      emptyState.style.display = "none";
+      cardNav.style.display = "none";
+      summaryArea.style.display = "block";
+
+      const total = items.length;
+      const retryBtn = document.getElementById("retryQuizBtn");
+      const pmBtn = document.getElementById("practiceMistakesBtn");
+      summaryList.innerHTML = "";
+
+      if (mode === "cards") {
+        summaryTitle.textContent = "Kartičky dokončeny";
+        counterEl.textContent = `Hotovo: ${total} / ${total}`;
+        scoreEl.textContent = "Dokončeno";
+        summaryScore.textContent = `${total} / ${total}`;
+        summaryDetail.textContent = "Prošel jsi všechna slovíčka v této lekci.";
+        retryBtn.textContent = "Opakovat";
+        pmBtn.style.display = "none";
+        return;
+      }
+
+      summaryTitle.textContent = "Test dokončen";
+      const pct = total ? Math.round((correctCount / total) * 100) : 0;
+      counterEl.textContent = `Hotovo: ${total} / ${total}`;
+      scoreEl.textContent = `Úspěšnost: ${pct} %`;
+      summaryScore.textContent = `${correctCount} / ${total} (${pct} %)`;
+      summaryDetail.textContent = sessionMistakes.length
+        ? `Chybně zodpovězeno: ${sessionMistakes.length} (uloženo do složky Chyby).`
+        : "Bez jediné chyby!";
+
+      sessionMistakes.forEach(m => {
+        const li = document.createElement("li");
+        li.innerHTML = `<b>${m.en}</b> — ${m.cz}`;
+        summaryList.appendChild(li);
+      });
+
+      retryBtn.textContent = "Zkusit znovu";
+      const totalMistakes = loadMistakes().length;
+      pmBtn.style.display = totalMistakes > 0 ? "inline-block" : "none";
+      pmBtn.textContent = `Procvičit chyby (${totalMistakes})`;
+    }
+
     function render() {
+      updateMistakesBadge();
+      clearMistakesBtn.style.display = mode === "mistakes" && loadMistakes().length > 0 ? "inline-block" : "none";
+
       if (mode === "read") {
         renderReading();
         return;
       }
 
+      if ((mode === "quiz" && quizFinished) || (mode === "cards" && cardsFinished)) {
+        renderSummary();
+        return;
+      }
+
+      summaryArea.style.display = "none";
       readingArea.style.display = "none";
       cardNav.style.display = "flex";
 
@@ -769,18 +965,35 @@
         scoreEl.textContent = "";
         emptyState.style.display = "block";
         cardContent.style.display = "none";
-        emptyTitle.textContent = currentUnit === "all"
-          ? `Skupina ${currentGroup * 6 + 1}–${currentGroup * 6 + 6} je prázdná`
-          : `Unit ${currentUnit} je zatím prázdná`;
-        emptyHint.innerHTML = "Otevři tlačítko <b>CSV</b> nahoře, vyber tuto lekci a vlož nebo nahraj její slovíčka.";
+        cardNav.style.display = "none";
+        if (mode === "mistakes") {
+          emptyTitle.textContent = "Složka Chyby je prázdná 🎉";
+          emptyHint.innerHTML = "Všechna chybná slovíčka už máš opravená 3× za sebou, nebo jsi ještě žádnou chybu neudělal.";
+        } else {
+          emptyTitle.textContent = currentUnit === "all"
+            ? `Skupina ${currentGroup * 6 + 1}–${currentGroup * 6 + 6} je prázdná`
+            : `Unit ${currentUnit} je zatím prázdná`;
+          emptyHint.innerHTML = "Otevři tlačítko <b>CSV</b> nahoře, vyber tuto lekci a vlož nebo nahraj její slovíčka.";
+        }
         return;
       }
 
       emptyState.style.display = "none";
       cardContent.style.display = "block";
       const item = items[index];
-      counterEl.textContent = `${index + 1} / ${items.length}`;
-      scoreEl.textContent = mode === "quiz" && answeredCount > 0 ? `Skóre: ${correctCount} / ${answeredCount}` : "";
+
+      if (mode === "mistakes") {
+        counterEl.textContent = `Kolo ${roundNumber} • ${index + 1} / ${items.length}`;
+        scoreEl.textContent = `Zbývá ve složce: ${loadMistakes().length}`;
+        const live = loadMistakes().find(x => itemKey(x) === itemKey(item));
+        const st = live ? (live.streak || 0) : (item.streak || 0);
+        streakBadge.style.display = "inline-block";
+        streakBadge.textContent = `Série správně: ${st} / 3`;
+      } else {
+        streakBadge.style.display = "none";
+        counterEl.textContent = `${index + 1} / ${items.length}`;
+        scoreEl.textContent = mode === "quiz" && answeredCount > 0 ? `Skóre: ${correctCount} / ${answeredCount}` : "";
+      }
 
       wordEl.textContent = item.en;
       if (item.sentence) {
@@ -791,13 +1004,17 @@
         sentenceEl.textContent = "";
       }
 
-      if (mode === "cards") {
+      const isQuiz = mode === "quiz" || mode === "mistakes";
+      prevBtn.disabled = mode === "mistakes";
+
+      if (!isQuiz) {
         cardsArea.style.display = "block";
         quizArea.style.display = "none";
         czEl.textContent = item.cz;
         const hidden = hideAllCz && !revealedOnce;
         czEl.classList.toggle("hidden-cz", hidden);
         revealBtn.textContent = hidden ? "Odkrýt" : "Skrýt";
+        nextBtn.textContent = index === items.length - 1 ? "Dokončit →" : "Další →";
       } else {
         cardsArea.style.display = "none";
         quizArea.style.display = "block";
@@ -810,25 +1027,57 @@
           const btn = document.createElement("button");
           btn.className = "opt";
           btn.textContent = `${letters[i]}) ${optText}`;
-          btn.onclick = () => checkAnswer(btn, optText, item.cz);
+          btn.onclick = () => checkAnswer(btn, optText, item);
           optionsEl.appendChild(btn);
         });
+        if (mode === "quiz") {
+          nextBtn.textContent = index === items.length - 1 ? "Vyhodnotit →" : "Další →";
+        } else {
+          nextBtn.textContent = index === items.length - 1 ? "Další kolo →" : "Další →";
+        }
       }
     }
 
-    function checkAnswer(clickedBtn, chosen, correct) {
+    function checkAnswer(clickedBtn, chosen, item) {
       if (quizAnswered) return;
       quizAnswered = true;
-      answeredCount++;
+      const correct = item.cz;
+      const isCorrect = chosen === correct;
+
       optionsEl.querySelectorAll("button.opt").forEach(b => {
         if (b.textContent.slice(3) === correct) b.classList.add("ok");
       });
-      if (chosen === correct) {
+
+      if (mode === "mistakes") {
+        const res = recordMistakeResult(item, isCorrect);
+        if (isCorrect) {
+          if (res.removed) {
+            streakBadge.textContent = "Série správně: 3 / 3 ✓";
+            feedbackEl.textContent = "Skvěle! 3× správně – slovíčko vyřazeno ze složky Chyby.";
+          } else {
+            streakBadge.textContent = `Série správně: ${res.streak} / 3`;
+            feedbackEl.textContent = `Správně (${res.streak}/3).`;
+          }
+        } else {
+          clickedBtn.classList.add("err");
+          streakBadge.textContent = "Série správně: 0 / 3";
+          feedbackEl.textContent = `Špatně – série resetována na 0/3. Správně: ${correct}`;
+        }
+        scoreEl.textContent = `Zbývá ve složce: ${loadMistakes().length}`;
+        return;
+      }
+
+      answeredCount++;
+      if (isCorrect) {
         correctCount++;
         feedbackEl.textContent = "Správně.";
       } else {
         clickedBtn.classList.add("err");
-        feedbackEl.textContent = `Správně je: ${correct}`;
+        feedbackEl.textContent = `Správně je: ${correct} (přidáno do složky Chyby)`;
+        if (!sessionMistakes.some(x => itemKey(x) === itemKey(item))) {
+          sessionMistakes.push(item);
+        }
+        addOrResetMistake(item);
       }
       scoreEl.textContent = `Skóre: ${correctCount} / ${answeredCount}`;
     }
@@ -839,9 +1088,9 @@
       revealedOnce = false;
       document.getElementById("modeCards").classList.toggle("active", mode === "cards");
       document.getElementById("modeQuiz").classList.toggle("active", mode === "quiz");
+      document.getElementById("modeMistakes").classList.toggle("active", mode === "mistakes");
       document.getElementById("modeRead").classList.toggle("active", mode === "read");
-      renderNavBars();
-      render();
+      loadActiveItems();
     }
 
     document.getElementById("playWord").onclick = () => items.length && speak(items[index].en, speechRate);
@@ -858,13 +1107,27 @@
     document.getElementById("shuffleBtn").onclick = () => {
       if (mode === "read" || items.length < 2) return;
       items = shuffle(items);
-      index = 0;
-      revealedOnce = false;
+      resetQuizSession();
       render();
     };
 
+    clearMistakesBtn.onclick = () => {
+      if (confirm("Opravdu vymazat všechna slovíčka ze složky Chyby?")) {
+        saveMistakes([]);
+        items = [];
+        render();
+      }
+    };
+
+    document.getElementById("retryQuizBtn").onclick = () => {
+      resetQuizSession();
+      render();
+    };
+    document.getElementById("practiceMistakesBtn").onclick = () => setMode("mistakes");
+
     document.getElementById("modeCards").onclick = () => setMode("cards");
     document.getElementById("modeQuiz").onclick = () => setMode("quiz");
+    document.getElementById("modeMistakes").onclick = () => setMode("mistakes");
     document.getElementById("modeRead").onclick = () => setMode("read");
 
     document.getElementById("playAllRead").onclick = () => {
@@ -884,15 +1147,54 @@
       };
     });
 
-    document.getElementById("prevBtn").onclick = () => {
-      if (!items.length) return;
+    prevBtn.onclick = () => {
+      if (!items.length || mode === "mistakes") return;
       index = (index - 1 + items.length) % items.length;
       revealedOnce = false;
       render();
     };
-    document.getElementById("nextBtn").onclick = () => {
+
+    nextBtn.onclick = () => {
       if (!items.length) return;
-      index = (index + 1) % items.length;
+      if (mode === "quiz") {
+        if (!quizAnswered) {
+          feedbackEl.textContent = "Nejprve vyber odpověď A, B nebo C.";
+          return;
+        }
+        if (index === items.length - 1) {
+          quizFinished = true;
+          render();
+          return;
+        }
+        index++;
+        render();
+        return;
+      }
+
+      if (mode === "mistakes") {
+        if (!quizAnswered) {
+          feedbackEl.textContent = "Nejprve vyber odpověď A, B nebo C.";
+          return;
+        }
+        if (index === items.length - 1) {
+          items = loadMistakes();
+          index = 0;
+          roundNumber++;
+          render();
+          return;
+        }
+        index++;
+        render();
+        return;
+      }
+
+      // Cards mode
+      if (index === items.length - 1) {
+        cardsFinished = true;
+        render();
+        return;
+      }
+      index++;
       revealedOnce = false;
       render();
     };
@@ -933,6 +1235,7 @@
       currentGroup = Math.floor((u - 1) / 6);
       currentUnit = u;
       csvPanel.classList.remove("open");
+      if (mode === "mistakes") mode = "cards";
       loadActiveItems();
     };
 
@@ -970,9 +1273,7 @@
       saveMap(READ_STORAGE_KEY, saved);
       currentGroup = Math.floor((u - 1) / 6);
       currentUnit = u;
-      mode = "read";
       csvPanel.classList.remove("open");
-      loadActiveItems();
       setMode("read");
     };
 
@@ -991,7 +1292,7 @@
       const u = Number(csvUnitSelect.value);
       const saved = loadMap(READ_STORAGE_KEY);
       saved[String(u)] = "";
-      saveMap(READ_STORAGE_KEY, saved);
+      saveMap(STORAGE_KEY, saved);
       readText.value = "";
       currentGroup = Math.floor((u - 1) / 6);
       currentUnit = u;
