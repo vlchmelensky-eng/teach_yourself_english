@@ -524,7 +524,7 @@
         const ans = (parts[4] || "A").trim().toUpperCase();
         const ansIdx = ans === "B" ? 1 : ans === "C" ? 2 : 0;
         const options = [(parts[1] || "").trim(), (parts[2] || "").trim(), (parts[3] || "").trim()];
-        const isFixStyle = options.some(o => o.includes("✓") || o.includes("✗"));
+        const isFixStyle = options.some(o => o.includes("✓") || o.includes("✗")) || options.every(o => /^\d+$/.test(o));
         return {
           type: "exercise",
           question: (parts[0] || "").trim(),
