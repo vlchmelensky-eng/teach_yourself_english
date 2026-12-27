@@ -6,7 +6,7 @@
   <title>Slovíčka z knihy – Unit 1–36</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121417" />
-  <style>
+  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=On062DE9gnN7D3OJG4xsrJN16qeiy0WBMk-3wJIocCV1CqyNebrmPpGg1SEM59FV1wIFH2jeJsjTI2u1C82eWnNlQMnPcqaMTPkV9Qf4MU810zSJrwyqvT88poREd0w_qggbxTlg1QE3ngp7wAf-_DoLHLCAck8Rm1Qv1TnIeWL22u3imWI6JbqeMMdmyoKOxHjaTp9ohVNztPYSkUbHp7tvhu0JrpYsUdJxAoVh3wroa3_yK-tlw_bYOJMExJyYWoe0JhQ7hTfrk2AaVt3FHj6A6djaXWbkyQVkmccKH6ucQugyNo4Rm103eudlIexz" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://gc.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pBMFltTXdaamd6T0dGbU1ESmhORGN4TURBd05qWXpZVEZsTldSbU9EbGhOekExWm1VME16RXlOamN6WXprMFpqQVNDeElIRVBfbmhKTENHeGdCJmZpbGVuYW1lPWluZGV4Lmh0bWwmb3BpPTEwMzEzNTA1MA"/><style>
     :root {
       --bg: #121417;
       --panel: #1b1f24;
@@ -370,7 +370,6 @@
   <!-- Tady přidávej další lekce (data/unit3.js, data/unit4.js ... až po unit36.js) -->
   <script src="data/unit1.js"></script>
   <script src="data/unit2.js"></script>
-  <script src="data/unit3.js"></script>
   <script src="data/number.js"></script>
 
   <script>
@@ -503,7 +502,7 @@
 
     function parseReading(text) {
       if (Array.isArray(text)) text = text.join("\n");
-      if (typeof text !== "string") return []; 
+      if (typeof text !== "string") return [];
       return text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(line => {
         const [left, ...rest] = line.split(";");
         const cz = rest.join(";").trim();
@@ -520,7 +519,7 @@
 
     function parseExercises(text) {
       if (Array.isArray(text)) text = text.join("\n");
-      if (typeof text !== "string") return [];  
+      if (typeof text !== "string") return [];
       return text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(line => {
         const parts = line.split(";");
         const ans = (parts[4] || "A").trim().toUpperCase();
@@ -548,13 +547,17 @@
       return copy;
     }
 
+    function isExerciseMode() {
+      return mode === "exercise" || mode === "number";
+    }
+
     let currentGroup = 0;
     let currentUnit = 1;
     let items = [];
     let readLines = [];
     let exItems = [];
     let index = 0;
-    let mode = "cards"; // "cards" | "quiz" | "mistakes" | "read" | "exercise"
+    let mode = "cards"; // "cards" | "quiz" | "mistakes" | "read" | "exercise" | "number"
     let hideAllCz = false;
     let revealedOnce = false;
     let quizAnswered = false;
@@ -646,7 +649,7 @@
       if (mode === "mistakes") {
         items = loadMistakes();
       } else if (mode === "number") {
-        exItems = parseExercises(DEFAULT_EXERCISES["number"] || "");  
+        exItems = parseExercises(DEFAULT_EXERCISES["number"] || "");
       } else if (currentUnit === "all") {
         const start = currentGroup * 6 + 1;
         items = [];
@@ -846,10 +849,10 @@
         return;
       }
 
-      if (mode === "exercise") {
+      if (isExerciseMode()) {
         const total = exItems.length;
         const pct = total ? Math.round((correctCount / total) * 100) : 0;
-        summaryTitle.textContent = "Cvičení dokončeno";
+        summaryTitle.textContent = mode === "number" ? "Číslovky dokončeny" : "Cvičení dokončeno";
         counterEl.textContent = `Hotovo: ${total} / ${total}`;
         scoreEl.textContent = `Úspěšnost: ${pct} %`;
         summaryScore.textContent = `${correctCount} / ${total} (${pct} %)`;
@@ -941,10 +944,15 @@
         cardContent.style.display = "none";
         cardNav.style.display = "none";
         summaryArea.style.display = "none";
-        emptyTitle.textContent = currentUnit === "all"
-          ? `Skupina ${currentGroup * 6 + 1}–${currentGroup * 6 + 6} nemá žádné cvičení`
-          : `Unit ${currentUnit} zatím nemá cvičení`;
-        emptyHint.innerHTML = "Otevři tlačítko <b>CSV</b> nahoře a vlož otázky v části <b>3) Cvičení / gramatika</b>.";
+        if (mode === "number") {
+          emptyTitle.textContent = "Soubor data/number.js se nenačetl";
+          emptyHint.innerHTML = "Zkontroluj, že máš ve složce <b>data/</b> soubor <b>number.js</b> s <code>DEFAULT_EXERCISES["number"]</code>.";
+        } else {
+          emptyTitle.textContent = currentUnit === "all"
+            ? `Skupina ${currentGroup * 6 + 1}–${currentGroup * 6 + 6} nemá žádné cvičení`
+            : `Unit ${currentUnit} zatím nemá cvičení`;
+          emptyHint.innerHTML = "Otevři tlačítko <b>CSV</b> nahoře a vlož otázky v části <b>3) Cvičení / gramatika</b>.";
+        }
         return;
       }
 
@@ -959,7 +967,9 @@
       cardNav.style.display = "flex";
 
       const ex = exItems[index];
-      counterEl.textContent = `Cvičení ${index + 1} / ${exItems.length}`;
+      counterEl.textContent = mode === "number"
+        ? `Číslovky ${index + 1} / ${exItems.length}`
+        : `Cvičení ${index + 1} / ${exItems.length}`;
       scoreEl.textContent = answeredCount > 0 ? `Skóre: ${correctCount} / ${answeredCount}` : "";
       wordEl.textContent = `${index + 1}. ${ex.question}`;
       playWordBtn.style.display = ex.isFixStyle ? "inline-block" : "none";
@@ -1029,7 +1039,7 @@
         return;
       }
 
-      if (mode === "exercise") {
+      if (isExerciseMode()) {
         renderExercise();
         return;
       }
@@ -1197,7 +1207,7 @@
     }
 
     document.getElementById("playWord").onclick = () => {
-      if (mode === "exercise") {
+      if (isExerciseMode()) {
         if (exItems.length && exItems[index].isFixStyle) speak(exItems[index].question, speechRate);
       } else if (mode === "mistakes" && items.length && items[index].type === "exercise") {
         if (items[index].isFixStyle) speak(items[index].question, speechRate);
@@ -1217,7 +1227,7 @@
 
     document.getElementById("shuffleBtn").onclick = () => {
       if (mode === "read") return;
-      if (mode === "exercise") {
+      if (isExerciseMode()) {
         if (exItems.length < 2) return;
         exItems = shuffle(exItems);
       } else {
@@ -1268,7 +1278,7 @@
 
     prevBtn.onclick = () => {
       if (mode === "mistakes") return;
-      if (mode === "exercise") {
+      if (isExerciseMode()) {
         if (!exItems.length || index === 0) return;
         index--;
         render();
@@ -1281,7 +1291,7 @@
     };
 
     nextBtn.onclick = () => {
-      if (mode === "exercise") {
+      if (isExerciseMode()) {
         if (!exItems.length) return;
         if (!quizAnswered) {
           feedbackEl.textContent = "Nejprve vyber odpověď A, B nebo C.";
@@ -1378,7 +1388,7 @@
       currentGroup = Math.floor((u - 1) / 6);
       currentUnit = u;
       csvPanel.classList.remove("open");
-      if (mode === "mistakes") mode = "cards";
+      if (mode === "mistakes" || mode === "number") mode = "cards";
       loadActiveItems();
     };
 
