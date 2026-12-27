@@ -246,6 +246,7 @@
         <button id="modeMistakes" class="mistakes-btn">Chyby (0)</button>
         <button id="modeRead">Čtení</button>
         <button id="modeExercise">Cvičení</button>
+        <button id="modeNumber">number</button>
         <button id="toggleCsv">CSV</button>
       </div>
     </header>
@@ -370,6 +371,7 @@
   <script src="data/unit1.js"></script>
   <script src="data/unit2.js"></script>
   <script src="data/unit3.js"></script>
+  <script src="data/number.js"></script>
 
   <script>
     const STORAGE_KEY = "kniha_slovicka_units_v2";
@@ -643,6 +645,8 @@
       stopReading();
       if (mode === "mistakes") {
         items = loadMistakes();
+      } else if (mode === "number") {
+        exItems = parseExercises(DEFAULT_EXERCISES["number"] || "");  
       } else if (currentUnit === "all") {
         const start = currentGroup * 6 + 1;
         items = [];
@@ -666,7 +670,7 @@
     }
 
     function renderNavBars() {
-      const showUnits = mode !== "mistakes";
+      const showUnits = mode !== "mistakes" && mode !== "number";
       groupBar.style.display = showUnits ? "grid" : "none";
       unitBar.style.display = showUnits ? "grid" : "none";
       clearMistakesBtn.style.display = mode === "mistakes" && loadMistakes().length > 0 ? "inline-block" : "none";
@@ -1188,6 +1192,7 @@
       document.getElementById("modeMistakes").classList.toggle("active", mode === "mistakes");
       document.getElementById("modeRead").classList.toggle("active", mode === "read");
       document.getElementById("modeExercise").classList.toggle("active", mode === "exercise");
+      document.getElementById("modeNumber").classList.toggle("active", mode === "number");
       loadActiveItems();
     }
 
@@ -1242,6 +1247,7 @@
     document.getElementById("modeMistakes").onclick = () => setMode("mistakes");
     document.getElementById("modeRead").onclick = () => setMode("read");
     document.getElementById("modeExercise").onclick = () => setMode("exercise");
+    document.getElementById("modeNumber").onclick = () => setMode("number");
 
     document.getElementById("playAllRead").onclick = () => {
       if (!readLines.length) return;
