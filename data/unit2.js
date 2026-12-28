@@ -137,5 +137,10 @@ DEFAULT_EXERCISES[2] = [
   "Daniel is ___ . His wife is a ___ .;Daniel is single. His wife is a doctor.;Daniel is married. His wife is a teacher.;Daniel is married. His wife is a student.;B;ženatý = married, učitelka = teacher",
   "Martin and Oliver ___ ___ . They are very ___ .;Martin and Oliver are students. They are very old.;Martin and Oliver is pupils. They are very friendly.;Martin and Oliver are pupils. They are very lively.;C;are pupils = jsou žáci, lively = živí",
   "Sandra is not in ___ . She is in ___ .;Sandra is not in the Czech Republic. She is in Britain.;Sandra is not in Britain. She is in the Czech Republic.;Sandra is not in Denmark. She is in the Czech Republic.;A;není v ČR, je v Británii",
-  "This is Thomas. He is from ___ . He goes to a ___ ___ .;This is Thomas. He is from Denmark. He goes to a travel agency.;This is Thomas. He is from Britain. He goes to a language school.;This is Thomas. He is from the Czech Republic. He goes to a bank.;B;z Británie, jazyková škola = language school"
+  "This is Thomas. He is from ___ . He goes to a ___ ___ .;This is Thomas. He is from Denmark. He goes to a travel agency.;This is Thomas. He is from Britain. He goes to a language school.;This is Thomas. He is from the Czech Republic. He goes to a bank.;B;z Británie, jazyková škola = language school",
+  "(doplň neurčitý člen) Petr isn't ___ officer.;Petr isn't a officer.;Petr isn't an officer.;Petr isn't officer.;B;officer začíná samohláskou (vyslovuje se /o/), proto an",
+  "(doplň neurčitý člen) His wife's ___ public relations officer.;His wife's a public relations officer.;His wife's an public relations officer.;His wife's public relations officer.;A;public začíná souhláskou, proto a",
+  "(doplň neurčitý člen) Their sons are ___ pupils.;Their sons are a pupils.;Their sons are an pupils.;Their sons are pupils.;C;pupils je množné číslo, neurčitý člen se nedává",
+  "(doplň neurčitý člen) Sandra's got ___ dark hair.;Sandra's got dark hair.;Sandra's got a dark hair.;Sandra's got an dark hair.;A;hair (vlasy) je nepočitatelné, bez členu",
+  "(doplň neurčitý člen) My friend's ___ university teacher.;My friend's an university teacher.;My friend's a university teacher.;My friend's university teacher.;B;university se čte /junivɜːsəti/ (souhláska j), proto a"
 ].join("\n");
